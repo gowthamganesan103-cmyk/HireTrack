@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react'
-import { useId } from 'react'
+import { Eye, EyeOff, Search } from 'lucide-react'
+import { useId, useState } from 'react'
 import classNames from '../../utils/classNames.js'
 
 const controlClasses =
@@ -12,13 +12,32 @@ function TextInput({
   error,
   className,
   required = false,
+  showPasswordToggle = false,
+  type = 'text',
   ...props
 }) {
   const generatedId = useId()
   const controlId = id ?? generatedId
+  const [passwordVisible, setPasswordVisible] = useState(false)
+  const canTogglePassword = showPasswordToggle && type === 'password'
   const helperId = helperText ? `${controlId}-help` : undefined
   const errorId = error ? `${controlId}-error` : undefined
   const describedBy = [helperId, errorId].filter(Boolean).join(' ') || undefined
+  const input = (
+    <input
+      {...props}
+      id={controlId}
+      type={canTogglePassword && passwordVisible ? 'text' : type}
+      required={required}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      className={classNames(
+        controlClasses,
+        canTogglePassword && 'pr-11',
+        className,
+      )}
+    />
+  )
 
   return (
     <div className="grid gap-1.5">
@@ -26,14 +45,27 @@ function TextInput({
         {label}
         {required && <span className="ml-1 text-danger-700" aria-hidden="true">*</span>}
       </label>
-      <input
-        {...props}
-        id={controlId}
-        required={required}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy}
-        className={classNames(controlClasses, className)}
-      />
+      {canTogglePassword ? (
+        <div className="relative">
+          {input}
+          <button
+            aria-controls={controlId}
+            aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-0 right-1 grid w-9 place-items-center rounded-control text-muted hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-700"
+            disabled={props.disabled}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+            type="button"
+          >
+            {passwordVisible ? (
+              <EyeOff size={17} aria-hidden="true" />
+            ) : (
+              <Eye size={17} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
       {helperText && (
         <p className="type-caption" id={helperId}>
           {helperText}

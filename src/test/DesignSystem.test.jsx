@@ -54,6 +54,7 @@ describe('HireTrack design system', () => {
           Delete
         </Button>
         <Button loading>Saving</Button>
+        <TextInput label="Password" type="password" showPasswordToggle disabled />
         <Card>
           <CardTitle>Pipeline summary</CardTitle>
         </Card>
@@ -70,6 +71,7 @@ describe('HireTrack design system', () => {
 
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Saving' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Show password' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByRole('heading', { name: 'Pipeline summary' })).toBeInTheDocument()
     expect(screen.getByText('Active')).toBeInTheDocument()

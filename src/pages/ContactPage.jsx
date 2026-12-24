@@ -12,6 +12,7 @@ import {
   Textarea,
 } from '../components/ui/index.js'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
+import { isValidEmailAddress } from '../utils/validation.js'
 
 const initialValues = {
   name: '',
@@ -25,7 +26,7 @@ function validate(values) {
   if (!values.name.trim()) errors.name = 'Enter your name.'
   if (!values.email.trim()) {
     errors.email = 'Enter your email address.'
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+  } else if (!isValidEmailAddress(values.email)) {
     errors.email = 'Enter a valid email address.'
   }
   if (!values.subject.trim()) errors.subject = 'Enter a subject.'
