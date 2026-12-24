@@ -20,6 +20,7 @@ const sizes = {
 }
 
 function Button({
+  as: Component = 'button',
   variant = 'primary',
   size = 'md',
   type = 'button',
@@ -29,11 +30,13 @@ function Button({
   children,
   ...props
 }) {
+  const typeProps = Component === 'button' ? { type } : {}
+
   return (
-    <button
+    <Component
       {...props}
-      type={type}
-      disabled={disabled || loading}
+      {...typeProps}
+      disabled={Component === 'button' ? disabled || loading : undefined}
       aria-busy={loading || undefined}
       className={classNames(
         'inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
@@ -44,7 +47,7 @@ function Button({
     >
       {loading && <Spinner size="sm" decorative />}
       {children}
-    </button>
+    </Component>
   )
 }
 

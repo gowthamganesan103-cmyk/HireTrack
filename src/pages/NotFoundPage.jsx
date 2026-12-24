@@ -9,7 +9,7 @@ function NotFoundPage() {
       <BodyText className="module-description" muted>
         The page may have moved or the address may be incorrect.
       </BodyText>
-      <Link className="text-link" to="/">Return to overview</Link>
+      <Link className="text-link" to="/dashboard">Return to overview</Link>
     </section>
   )
 }

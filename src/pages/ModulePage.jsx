@@ -11,7 +11,7 @@ function ModulePage({ title }) {
       <BodyText className="module-description" muted>
         This workspace is ready for the next HireTrack feature increment.
       </BodyText>
-      <Link className="text-link" to="/">
+      <Link className="text-link" to="/dashboard">
         <ArrowLeft size={15} aria-hidden="true" /> Back to overview
       </Link>
     </section>
