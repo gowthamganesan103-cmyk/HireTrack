@@ -12,7 +12,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { Avatar, Overline, SearchInput } from '../ui/index.js'
 
 const pageTitles = {
-  '/': 'Overview',
+  '/dashboard': 'Overview',
   '/jobs': 'Job listings',
   '/candidates': 'Candidates',
   '/reports': 'Reports',
@@ -20,7 +20,7 @@ const pageTitles = {
 }
 
 const navigation = [
-  { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
+  { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, end: true },
   { label: 'Jobs', to: '/jobs', icon: BriefcaseBusiness, badge: '12' },
   { label: 'Candidates', to: '/candidates', icon: UsersRound },
   { label: 'Reports', to: '/reports', icon: ArrowUpRight },
@@ -33,7 +33,7 @@ function AppLayout({ children }) {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <NavLink className="brand" to="/" aria-label="HireTrack home">
+        <NavLink className="brand" to="/dashboard" aria-label="HireTrack dashboard">
           <span className="brand-mark">H</span>
           <span>hiretrack</span>
         </NavLink>

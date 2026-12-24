@@ -1,18 +1,23 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
+import AppLayout from '../components/layout/AppLayout.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
+import AuthPage from '../pages/AuthPage.jsx'
+import LandingPage from '../pages/LandingPage.jsx'
 import ModulePage from '../pages/ModulePage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/jobs" element={<ModulePage title="Job listings" />} />
-      <Route path="/candidates" element={<ModulePage title="Candidates" />} />
-      <Route path="/reports" element={<ModulePage title="Reports" />} />
-      <Route path="/interviews" element={<ModulePage title="Interviews" />} />
-      <Route path="/dashboard" element={<Navigate to="/" replace />} />
-      <Route path="*" element={<NotFoundPage />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<AuthPage mode="login" />} />
+      <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/dashboard" element={<AppLayout><DashboardPage /></AppLayout>} />
+      <Route path="/jobs" element={<AppLayout><ModulePage title="Job listings" /></AppLayout>} />
+      <Route path="/candidates" element={<AppLayout><ModulePage title="Candidates" /></AppLayout>} />
+      <Route path="/reports" element={<AppLayout><ModulePage title="Reports" /></AppLayout>} />
+      <Route path="/interviews" element={<AppLayout><ModulePage title="Interviews" /></AppLayout>} />
+      <Route path="*" element={<AppLayout><NotFoundPage /></AppLayout>} />
     </Routes>
   )
 }

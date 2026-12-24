@@ -1,0 +1,75 @@
+.landing-hero {
+  background:
+    radial-gradient(ellipse at 86% 30%, rgb(183 163 255 / 0.22), transparent 36%),
+    linear-gradient(135deg, #f8f6ff 0%, #fff 54%, #f7f8fb 100%);
+}
+
+.landing-hero-title {
+  max-width: 13ch;
+  font-size: clamp(2.75rem, 5.4vw, 4.5rem);
+  font-weight: var(--text-page--font-weight);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.landing-section-title {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.landing-preview {
+  background:
+    radial-gradient(ellipse at 76% 18%, rgb(148 120 244 / 0.16), transparent 42%),
+    #f4f1ff;
+}
+
+.landing-stats {
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 90% 20%, rgb(148 120 244 / 0.32), transparent 35%),
+    linear-gradient(120deg, #30246f, #5038c3 58%, #6048d9);
+}
+
+.landing-stats .landing-section-title,
+.landing-cta .landing-section-title {
+  color: #fff;
+}
+
+.landing-cta {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgb(183 163 255 / 0.3), transparent 34%),
+    linear-gradient(120deg, #30246f, #5038c3 60%, #6048d9);
+}
+
+.landing-header-login,
+.landing-header-cta-short {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .landing-header-login {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero-title {
+    max-width: 12ch;
+    font-size: clamp(2.45rem, 11vw, 3.5rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .landing-header-cta-full {
+    display: none;
+  }
+
+  .landing-header-cta-short {
+    display: inline;
+  }
+}

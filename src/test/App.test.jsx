@@ -4,7 +4,7 @@ import App from '../App.jsx'
 
 describe('HireTrack application shell', () => {
   it('renders the dashboard with its navigation and hiring overview', () => {
-    window.history.pushState({}, '', '/')
+    window.history.pushState({}, '', '/dashboard')
     render(<App />)
 
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeDefined()
@@ -21,7 +21,7 @@ describe('HireTrack application shell', () => {
   })
 
   it('navigates to a workspace module from the sidebar', () => {
-    window.history.pushState({}, '', '/')
+    window.history.pushState({}, '', '/dashboard')
     render(<App />)
 
     fireEvent.click(screen.getByRole('link', { name: 'Jobs' }))
@@ -29,8 +29,17 @@ describe('HireTrack application shell', () => {
     expect(screen.getByRole('heading', { name: 'Job listings' })).toBeDefined()
   })
 
+  it('returns from a workspace module to the dashboard overview', () => {
+    window.history.pushState({}, '', '/jobs')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Back to overview' }))
+
+    expect(screen.getByRole('heading', { name: /good morning, alex/i })).toBeInTheDocument()
+  })
+
   it('navigates to the interview calendar from the dashboard', () => {
-    window.history.pushState({}, '', '/')
+    window.history.pushState({}, '', '/dashboard')
     render(<App />)
 
     fireEvent.click(screen.getByRole('link', { name: /view interview calendar/i }))
