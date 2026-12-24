@@ -22,6 +22,7 @@ import {
   PageHeading,
   Subheading,
 } from '../components/ui/index.js'
+import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
 
 const metrics = [
   {
@@ -103,41 +104,7 @@ const recentActivity = [
   },
 ]
 
-const recentJobs = [
-  {
-    initials: 'PD',
-    position: 'Product Designer',
-    team: 'Design',
-    location: 'Remote',
-    status: 'Active',
-    statusVariant: 'success',
-    applicants: 124,
-    posted: 'Oct 18, 2024',
-    tone: 'violet',
-  },
-  {
-    initials: 'SE',
-    position: 'Senior Software Engineer',
-    team: 'Engineering',
-    location: 'Hybrid',
-    status: 'Active',
-    statusVariant: 'success',
-    applicants: 86,
-    posted: 'Oct 16, 2024',
-    tone: 'blue',
-  },
-  {
-    initials: 'GM',
-    position: 'Growth Marketing Lead',
-    team: 'Marketing',
-    location: 'On-site',
-    status: 'In review',
-    statusVariant: 'warning',
-    applicants: 52,
-    posted: 'Oct 14, 2024',
-    tone: 'amber',
-  },
-]
+const recentJobs = mockJobs.slice(0, 3)
 
 function DashboardPage() {
   return (
@@ -320,16 +287,16 @@ function DashboardPage() {
             </thead>
             <tbody>
               {recentJobs.map((job) => (
-                <tr key={job.position}>
+                <tr key={job.id}>
                   <td>
                     <span className={`job-avatar job-${job.tone}`}>{job.initials}</span>
-                    <span className="job-name">{job.position}</span>
-                    <small>{job.team} · {job.location}</small>
+                    <span className="job-name">{job.title}</span>
+                    <small>{job.department} · {job.location}</small>
                   </td>
-                  <td><Badge variant={job.statusVariant}>{job.status}</Badge></td>
+                  <td><Badge variant={jobStatusVariants[job.status]}>{job.status}</Badge></td>
                   <td><strong>{job.applicants}</strong><span className="applicant-caption"> applicants</span></td>
-                  <td>{job.posted}</td>
-                  <td><button className="row-action" aria-label={`Open ${job.position} job`}>•••</button></td>
+                  <td>{job.postedLabel}</td>
+                  <td><button className="row-action" aria-label={`Open ${job.title} job`}>•••</button></td>
                 </tr>
               ))}
             </tbody>
@@ -337,21 +304,21 @@ function DashboardPage() {
         </div>
         <ul aria-label="Recent job openings" className="mobile-jobs-list">
           {recentJobs.map((job) => (
-            <li key={job.position}>
+            <li key={job.id}>
               <article className="mobile-job-card">
                 <div className="mobile-job-header">
                   <div className="mobile-job-identity">
                     <span className={`job-avatar job-${job.tone}`}>{job.initials}</span>
                     <div className="mobile-job-copy">
-                      <strong>{job.position}</strong>
-                      <span>{job.team} · {job.location}</span>
+                      <strong>{job.title}</strong>
+                      <span>{job.department} · {job.location}</span>
                     </div>
                   </div>
-                  <Badge variant={job.statusVariant}>{job.status}</Badge>
+                  <Badge variant={jobStatusVariants[job.status]}>{job.status}</Badge>
                 </div>
                 <div className="mobile-job-meta">
                   <span><strong>{job.applicants}</strong> applicants</span>
-                  <span>Posted {job.posted}</span>
+                  <span>Posted {job.postedLabel}</span>
                 </div>
               </article>
             </li>

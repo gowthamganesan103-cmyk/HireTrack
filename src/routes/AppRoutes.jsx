@@ -6,6 +6,7 @@ import DashboardPage from '../pages/DashboardPage.jsx'
 import AuthPage from '../pages/AuthPage.jsx'
 import FeaturesPage from '../pages/FeaturesPage.jsx'
 import LandingPage from '../pages/LandingPage.jsx'
+import JobsPage from '../pages/JobsPage.jsx'
 import ModulePage from '../pages/ModulePage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 
@@ -19,7 +20,7 @@ function AppRoutes() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/dashboard" element={<AppLayout><DashboardPage /></AppLayout>} />
-      <Route path="/jobs" element={<AppLayout><ModulePage title="Job listings" /></AppLayout>} />
+      <Route path="/jobs" element={<AppLayout><JobsPage /></AppLayout>} />
       <Route path="/candidates" element={<AppLayout><ModulePage title="Candidates" /></AppLayout>} />
       <Route path="/reports" element={<AppLayout><ModulePage title="Reports" /></AppLayout>} />
       <Route path="/interviews" element={<AppLayout><ModulePage title="Interviews" /></AppLayout>} />
