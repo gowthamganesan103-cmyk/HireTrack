@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -242,14 +242,26 @@ function DashboardPreview() {
 
 function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef(null)
 
   function closeMenu() {
     setMenuOpen(false)
+    menuButtonRef.current?.focus()
+  }
+
+  function handleMenuKeyDown(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      event.preventDefault()
+      closeMenu()
+    }
   }
 
   return (
     <div className="min-h-screen bg-surface text-text">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-surface/95 backdrop-blur">
+      <header
+        className="sticky top-0 z-30 border-b border-border/80 bg-surface/95 backdrop-blur"
+        onKeyDown={handleMenuKeyDown}
+      >
         <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Brand />
           <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
@@ -273,6 +285,7 @@ function LandingPage() {
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               className="grid size-9 place-items-center rounded-control text-secondary-700 hover:bg-secondary-100 focus-visible:outline-2 focus-visible:outline-primary-700 lg:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
+              ref={menuButtonRef}
               type="button"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -280,7 +293,10 @@ function LandingPage() {
           </div>
         </div>
         {menuOpen && (
-          <nav aria-label="Mobile navigation" className="grid gap-1 border-t border-border bg-surface p-3 lg:hidden">
+          <nav
+            aria-label="Mobile navigation"
+            className="grid gap-1 border-t border-border bg-surface p-3 lg:hidden"
+          >
             {navigation.map(({ label, href }) => (
               <a className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-700 hover:bg-secondary-50 hover:text-primary-700" href={href} key={href} onClick={closeMenu}>
                 {label}

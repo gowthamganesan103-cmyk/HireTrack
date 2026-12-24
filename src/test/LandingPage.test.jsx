@@ -7,14 +7,38 @@ describe('HireTrack landing page', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
 
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    const mainNavigation = within(
+      screen.getByRole('navigation', { name: 'Main navigation' }),
+    )
+    expect(mainNavigation.getByRole('link', { name: 'Platform' })).toHaveAttribute(
+      'href',
+      '#platform',
+    )
     expect(screen.getByRole('heading', { name: /great teams start with better hiring/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /a more human way to hire/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /a clear next step at every stage/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /one process\. better days for everyone/i })).toBeInTheDocument()
     expect(screen.getByText('Illustrative demo figures')).toBeInTheDocument()
     expect(screen.getByText('The testimonials below are illustrative demo content.')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Footer navigation' })).toBeInTheDocument()
+    const footerNavigation = within(
+      screen.getByRole('navigation', { name: 'Footer navigation' }),
+    )
+    const footerLinks = footerNavigation.getAllByRole('link')
+    expect(footerLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '#platform',
+      '#how-it-works',
+      '#for-teams',
+      '#stories',
+    ])
+    footerLinks.forEach((link) => {
+      expect(document.getElementById(link.getAttribute('href').slice(1))).toBeInTheDocument()
+    })
+
+    const accountNavigation = within(
+      screen.getByRole('navigation', { name: 'Account navigation' }),
+    )
+    expect(accountNavigation.getAllByRole('link').map((link) => link.getAttribute('href')))
+      .toEqual(['/register', '/login', '/dashboard'])
   })
 
   it('routes primary calls to action to the demo registration and dashboard pages', () => {
@@ -61,5 +85,19 @@ describe('HireTrack landing page', () => {
       ),
     )
     expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
+  })
+
+  it('closes the mobile menu on Escape and restores focus to its trigger', () => {
+    window.history.pushState({}, '', '/')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }))
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close navigation menu' }), {
+      key: 'Escape',
+    })
+
+    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
   })
 })
