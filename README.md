@@ -1,6 +1,6 @@
 # HireTrack
 
-HireTrack is a frontend-only recruitment management workspace, built incrementally with React and Vite. This first increment establishes the routed application shell and a responsive recruiter dashboard preview; feature modules are intentionally staged for follow-up work.
+HireTrack is a frontend-only recruitment management platform for administrators, recruiters, and candidates. This first increment establishes the routed application shell and a responsive recruiter dashboard preview; feature modules are intentionally staged for follow-up work.
 
 ## Current foundation
 
