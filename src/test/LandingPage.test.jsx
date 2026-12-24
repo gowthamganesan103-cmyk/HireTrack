@@ -61,6 +61,12 @@ describe('HireTrack landing page', () => {
     window.history.pushState({}, '', '/login')
     render(<App />)
 
+    fireEvent.change(screen.getByRole('textbox', { name: 'Work email' }), {
+      target: { value: 'alex@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Password/), {
+      target: { value: 'demo-password' },
+    })
     fireEvent.submit(screen.getByRole('button', { name: 'Sign in to demo' }).closest('form'))
 
     expect(screen.getByRole('status')).toHaveTextContent(
