@@ -1,13 +1,13 @@
 # HireTrack
 
-HireTrack is a frontend-only recruitment management platform for administrators, recruiters, and candidates. This first increment establishes the routed application shell and a responsive recruiter dashboard preview; feature modules are intentionally staged for follow-up work.
+HireTrack is a frontend-only recruitment management platform for administrators, recruiters, and candidates. The current foundation includes a routed, responsive recruiter dashboard and a reusable Tailwind design system; feature modules are intentionally staged for follow-up work.
 
 ## Current foundation
 
 - Responsive workspace navigation and top bar
 - Dashboard preview with hiring metrics, pipeline, interviews, and open roles
 - React Router routes for overview, jobs, candidates, reports, interviews, and not-found
-- Tailwind CSS v4 integration for upcoming feature development
+- Tailwind CSS v4 theme tokens and reusable accessible UI components
 - Vitest and React Testing Library smoke tests
 
 ## Technology
@@ -38,6 +38,12 @@ npm run build     # Create a production build
 npm run lint
 ```
 
+## Design system
+
+Tailwind CSS v4 theme tokens are defined in `src/styles/tokens.css` and loaded from `src/index.css`. The palette, typography, spacing, radii, shadows, and responsive breakpoints are available as Tailwind utilities (for example `bg-primary-600`, `text-muted`, `rounded-card`, and `p-card`).
+
+Reusable controls and layout primitives are exported from `src/components/ui/index.js`: `Button`, `TextInput`, `SearchInput`, `SelectInput`, `Textarea`, `Card`, `Badge`, `Avatar`, `Spinner`, and `EmptyState`. Buttons support primary, secondary, outline, and danger variants. Form controls connect labels, helper text, and validation errors for assistive technology; interactive components include visible keyboard focus and disabled states.
+
 ## Demo data and authentication
 
 The current dashboard uses static sample content for visual preview only. Authentication, persistence, and server integration are not implemented yet; no demo credentials are available in this foundation increment.
@@ -47,9 +53,12 @@ The current dashboard uses static sample content for visual preview only. Authen
 ```text
 src/
   components/layout/  Shared application shell
+  components/ui/      Reusable design-system components
   pages/              Route-level screens
   routes/             Route configuration
+  styles/             Tailwind v4 design tokens
   test/               Vitest setup and tests
+  utils/              Shared UI helpers
 ```
 
 Upcoming independent increments will add public pages, mock authentication, role-specific experiences, and localStorage-backed mock services before any optional backend integration.
