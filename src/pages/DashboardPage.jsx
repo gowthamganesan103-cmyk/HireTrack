@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
+  CircleCheck,
   ChevronDown,
   CircleUserRound,
   Plus,
@@ -62,10 +63,80 @@ const metrics = [
 ]
 
 const stages = [
-  { name: 'Applied', count: '482', width: '100%', color: 'stage-violet' },
-  { name: 'Screening', count: '218', width: '72%', color: 'stage-blue' },
-  { name: 'Interview', count: '86', width: '49%', color: 'stage-amber' },
-  { name: 'Offer', count: '32', width: '30%', color: 'stage-green' },
+  { name: 'Applied', count: 482, color: 'stage-violet' },
+  { name: 'Screening', count: 218, color: 'stage-blue' },
+  { name: 'Interview', count: 86, color: 'stage-amber' },
+  { name: 'Offer', count: 32, color: 'stage-green' },
+]
+
+const pipelineTotal = stages.reduce((total, stage) => total + stage.count, 0)
+const largestStage = Math.max(...stages.map((stage) => stage.count))
+
+const recentActivity = [
+  {
+    title: 'Candidate moved to interview',
+    detail: 'Jordan Lee · Product Designer',
+    time: '15 min ago',
+    icon: UsersRound,
+    tone: 'violet',
+  },
+  {
+    title: 'Interview scheduled',
+    detail: 'Sam Rivera · Senior Engineer',
+    time: '1 hr ago',
+    icon: CalendarDays,
+    tone: 'blue',
+  },
+  {
+    title: 'New role published',
+    detail: 'Growth Marketing Lead · Marketing',
+    time: 'Yesterday',
+    icon: BriefcaseBusiness,
+    tone: 'amber',
+  },
+  {
+    title: 'Offer accepted',
+    detail: 'Taylor Kim · Product Designer',
+    time: 'Yesterday',
+    icon: CircleCheck,
+    tone: 'green',
+  },
+]
+
+const recentJobs = [
+  {
+    initials: 'PD',
+    position: 'Product Designer',
+    team: 'Design',
+    location: 'Remote',
+    status: 'Active',
+    statusVariant: 'success',
+    applicants: 124,
+    posted: 'Oct 18, 2024',
+    tone: 'violet',
+  },
+  {
+    initials: 'SE',
+    position: 'Senior Software Engineer',
+    team: 'Engineering',
+    location: 'Hybrid',
+    status: 'Active',
+    statusVariant: 'success',
+    applicants: 86,
+    posted: 'Oct 16, 2024',
+    tone: 'blue',
+  },
+  {
+    initials: 'GM',
+    position: 'Growth Marketing Lead',
+    team: 'Marketing',
+    location: 'On-site',
+    status: 'In review',
+    statusVariant: 'warning',
+    applicants: 52,
+    posted: 'Oct 14, 2024',
+    tone: 'amber',
+  },
 ]
 
 function DashboardPage() {
@@ -73,7 +144,7 @@ function DashboardPage() {
     <>
       <section className="welcome-row">
         <div>
-          <Overline className="eyebrow">MONDAY, OCTOBER 21, 2024</Overline>
+          <Overline className="eyebrow">DEMO WORKSPACE · SAMPLE DATA</Overline>
           <PageHeading className="welcome-title">
             Good morning, Alex <span aria-hidden="true">✦</span>
           </PageHeading>
@@ -117,25 +188,33 @@ function DashboardPage() {
           <div className="panel-heading">
             <div>
               <Subheading as="h2">Hiring pipeline</Subheading>
-              <Caption as="p">Candidate progress across all open roles</Caption>
+              <Caption as="p">Stage bars are relative to the application count</Caption>
             </div>
             <Button className="panel-range-button" size="xs" variant="outline">
               Last 30 days <ChevronDown size={15} aria-hidden="true" />
             </Button>
           </div>
-          <div className="pipeline-chart" role="img" aria-label="Candidate pipeline: 482 applied, 218 screening, 86 interviews, 32 offers">
+          <div className="pipeline-chart">
             <div className="pipeline-total">
-              <strong>818</strong>
+              <strong>{pipelineTotal.toLocaleString('en-US')}</strong>
               <span>candidates in pipeline</span>
             </div>
             <div className="pipeline-bars">
               {stages.map((stage) => (
                 <div className="pipeline-row" key={stage.name}>
                   <span className="pipeline-stage">{stage.name}</span>
-                  <div className="pipeline-track">
+                  <div
+                    aria-label={`${stage.name} candidates`}
+                    aria-valuemax={largestStage}
+                    aria-valuemin={0}
+                    aria-valuenow={stage.count}
+                    aria-valuetext={`${stage.count} candidates`}
+                    className="pipeline-track"
+                    role="meter"
+                  >
                     <span
                       className={`pipeline-fill ${stage.color}`}
-                      style={{ width: stage.width }}
+                      style={{ width: `${Math.round((stage.count / largestStage) * 100)}%` }}
                     />
                   </div>
                   <strong>{stage.count}</strong>
@@ -191,6 +270,33 @@ function DashboardPage() {
         </Card>
       </section>
 
+      <Card
+        as="section"
+        aria-labelledby="recent-activity-heading"
+        className="panel activity-feed-panel"
+      >
+        <div className="panel-heading">
+          <div>
+            <Subheading as="h2" id="recent-activity-heading">Recent activity</Subheading>
+            <Caption as="p">Latest updates in your sample hiring workflow</Caption>
+          </div>
+        </div>
+        <ul aria-label="Recent activity feed" className="activity-feed">
+          {recentActivity.map(({ title, detail, time, icon: Icon, tone }) => (
+            <li className="activity-feed-item" key={`${title}-${detail}`}>
+              <span className={`activity-icon ${tone}`}>
+                <Icon size={16} aria-hidden="true" />
+              </span>
+              <span className="activity-copy">
+                <strong>{title}</strong>
+                <span>{detail}</span>
+              </span>
+              <span className="activity-feed-time">{time}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       <Card as="section" className="panel jobs-panel">
         <div className="panel-heading">
           <div>
@@ -202,7 +308,7 @@ function DashboardPage() {
           </Link>
         </div>
         <div className="jobs-table-wrap">
-          <table className="jobs-table">
+          <table aria-label="Recent job openings" className="jobs-table">
             <thead>
               <tr>
                 <th scope="col">POSITION</th>
@@ -213,30 +319,44 @@ function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span className="job-avatar job-violet">PD</span><span className="job-name">Product Designer</span><small>Design · Remote</small></td>
-                <td><Badge variant="success">Active</Badge></td>
-                <td><strong>124</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 18, 2024</td>
-                <td><button className="row-action" aria-label="Open Product Designer job">•••</button></td>
-              </tr>
-              <tr>
-                <td><span className="job-avatar job-blue">SE</span><span className="job-name">Senior Software Engineer</span><small>Engineering · Hybrid</small></td>
-                <td><Badge variant="success">Active</Badge></td>
-                <td><strong>86</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 16, 2024</td>
-                <td><button className="row-action" aria-label="Open Senior Software Engineer job">•••</button></td>
-              </tr>
-              <tr>
-                <td><span className="job-avatar job-amber">GM</span><span className="job-name">Growth Marketing Lead</span><small>Marketing · On-site</small></td>
-                <td><Badge variant="warning">In review</Badge></td>
-                <td><strong>52</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 14, 2024</td>
-                <td><button className="row-action" aria-label="Open Growth Marketing Lead job">•••</button></td>
-              </tr>
+              {recentJobs.map((job) => (
+                <tr key={job.position}>
+                  <td>
+                    <span className={`job-avatar job-${job.tone}`}>{job.initials}</span>
+                    <span className="job-name">{job.position}</span>
+                    <small>{job.team} · {job.location}</small>
+                  </td>
+                  <td><Badge variant={job.statusVariant}>{job.status}</Badge></td>
+                  <td><strong>{job.applicants}</strong><span className="applicant-caption"> applicants</span></td>
+                  <td>{job.posted}</td>
+                  <td><button className="row-action" aria-label={`Open ${job.position} job`}>•••</button></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
+        <ul aria-label="Recent job openings" className="mobile-jobs-list">
+          {recentJobs.map((job) => (
+            <li key={job.position}>
+              <article className="mobile-job-card">
+                <div className="mobile-job-header">
+                  <div className="mobile-job-identity">
+                    <span className={`job-avatar job-${job.tone}`}>{job.initials}</span>
+                    <div className="mobile-job-copy">
+                      <strong>{job.position}</strong>
+                      <span>{job.team} · {job.location}</span>
+                    </div>
+                  </div>
+                  <Badge variant={job.statusVariant}>{job.status}</Badge>
+                </div>
+                <div className="mobile-job-meta">
+                  <span><strong>{job.applicants}</strong> applicants</span>
+                  <span>Posted {job.posted}</span>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <footer className="demo-notice">
