@@ -1,0 +1,77 @@
+@theme {
+  --color-primary-50: #f4f1ff;
+  --color-primary-100: #e9e3ff;
+  --color-primary-200: #d3c7ff;
+  --color-primary-300: #b7a3ff;
+  --color-primary-400: #9478f4;
+  --color-primary-500: #765be5;
+  --color-primary-600: #6048d9;
+  --color-primary-700: #5038c3;
+  --color-primary-800: #412e9e;
+  --color-primary-900: #372b7b;
+
+  --color-secondary-50: #f8fafc;
+  --color-secondary-100: #f1f3f7;
+  --color-secondary-200: #e4e7ec;
+  --color-secondary-300: #cfd4dc;
+  --color-secondary-500: #667085;
+  --color-secondary-700: #414b5d;
+  --color-secondary-900: #20283a;
+
+  --color-accent-50: #fff7e8;
+  --color-accent-100: #ffedc7;
+  --color-accent-600: #a45b0a;
+  --color-accent-700: #854d0e;
+
+  --color-background: #f7f8fb;
+  --color-surface: #ffffff;
+  --color-border: #e4e7ec;
+  --color-text: #20283a;
+  --color-muted: #667085;
+
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-700: #027a48;
+  --color-success-800: #05603a;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-800: #93370d;
+  --color-danger-50: #fef3f2;
+  --color-danger-100: #fee4e2;
+  --color-danger-600: #d92d20;
+  --color-danger-700: #b42318;
+  --color-danger-800: #912018;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --text-page: 1.75rem;
+  --text-page--line-height: 2.25rem;
+  --text-page--font-weight: 700;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.75rem;
+  --text-section--font-weight: 650;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 600;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --spacing-control: 0.75rem;
+  --spacing-card: 1.25rem;
+  --spacing-section: 1.5rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.625rem;
+  --radius-panel: 1rem;
+
+  --shadow-card: 0 1px 3px 0 rgb(16 24 40 / 0.08), 0 1px 2px -1px rgb(16 24 40 / 0.08);
+  --shadow-float: 0 12px 28px -8px rgb(16 24 40 / 0.16);
+
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+}

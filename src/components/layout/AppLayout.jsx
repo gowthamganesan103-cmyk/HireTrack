@@ -5,11 +5,11 @@ import {
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
-  Search,
   Settings2,
   UsersRound,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { Avatar, SearchInput } from '../ui/index.js'
 
 const pageTitles = {
   '/': 'Overview',
@@ -76,7 +76,12 @@ function AppLayout({ children }) {
             Settings
           </a>
           <div className="profile-card">
-            <div className="profile-avatar">AM</div>
+            <Avatar
+              className="profile-avatar"
+              name="Alex Morgan"
+              size="sm"
+              tone="warm"
+            />
             <div className="profile-copy">
               <strong>Alex Morgan</strong>
               <small>Workspace admin</small>
@@ -94,18 +99,16 @@ function AppLayout({ children }) {
             <strong>{pageTitle}</strong>
           </div>
           <div className="topbar-actions">
-            <label className="global-search">
-              <Search size={16} aria-hidden="true" />
-              <input aria-label="Search HireTrack" placeholder="Search anything..." />
-              <kbd>⌘ K</kbd>
-            </label>
+            <SearchInput
+              label="Search HireTrack"
+              placeholder="Search anything..."
+              shortcut="⌘ K"
+            />
             <button className="icon-button notification-button" aria-label="Notifications">
               <Bell size={18} aria-hidden="true" />
               <span />
             </button>
-            <div className="topbar-avatar" role="img" aria-label="Alex Morgan profile">
-              AM
-            </div>
+            <Avatar name="Alex Morgan profile" size="sm" tone="warm" />
           </div>
         </header>
 
