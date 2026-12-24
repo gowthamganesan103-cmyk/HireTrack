@@ -1,0 +1,30 @@
+.public-header-login,
+.public-header-cta-short {
+  display: none;
+}
+
+.public-nav-link[aria-current='page'] {
+  color: var(--color-primary-700);
+}
+
+.public-page-title {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+  .public-header-login {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 380px) {
+  .public-header-cta-full {
+    display: none;
+  }
+
+  .public-header-cta-short {
+    display: inline;
+  }
+}
