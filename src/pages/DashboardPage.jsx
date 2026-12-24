@@ -10,7 +10,17 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Avatar, Badge, Button, Card } from '../components/ui/index.js'
+import {
+  Avatar,
+  Badge,
+  BodyText,
+  Button,
+  Caption,
+  Card,
+  Overline,
+  PageHeading,
+  Subheading,
+} from '../components/ui/index.js'
 
 const metrics = [
   {
@@ -63,11 +73,13 @@ function DashboardPage() {
     <>
       <section className="welcome-row">
         <div>
-          <p className="eyebrow">MONDAY, OCTOBER 21, 2024</p>
-          <h1>Good morning, Alex <span aria-hidden="true">✦</span></h1>
-          <p className="welcome-subtitle">
+          <Overline className="eyebrow">MONDAY, OCTOBER 21, 2024</Overline>
+          <PageHeading className="welcome-title">
+            Good morning, Alex <span aria-hidden="true">✦</span>
+          </PageHeading>
+          <BodyText className="welcome-subtitle" muted>
             Here&apos;s what&apos;s happening with your hiring pipeline today.
-          </p>
+          </BodyText>
         </div>
         <Button size="sm">
           <Plus size={17} aria-hidden="true" />
@@ -104,8 +116,8 @@ function DashboardPage() {
         <Card as="article" className="panel pipeline-panel">
           <div className="panel-heading">
             <div>
-              <h2>Hiring pipeline</h2>
-              <p>Candidate progress across all open roles</p>
+              <Subheading as="h2">Hiring pipeline</Subheading>
+              <Caption as="p">Candidate progress across all open roles</Caption>
             </div>
             <Button className="panel-range-button" size="xs" variant="outline">
               Last 30 days <ChevronDown size={15} aria-hidden="true" />
@@ -139,8 +151,8 @@ function DashboardPage() {
         <Card as="article" className="panel activity-panel">
           <div className="panel-heading">
             <div>
-              <h2>Upcoming interviews</h2>
-              <p>Your team&apos;s next conversations</p>
+              <Subheading as="h2">Upcoming interviews</Subheading>
+              <Caption as="p">Your team&apos;s next conversations</Caption>
             </div>
             <button className="more-button" aria-label="More interview options">•••</button>
           </div>
@@ -182,8 +194,8 @@ function DashboardPage() {
       <Card as="section" className="panel jobs-panel">
         <div className="panel-heading">
           <div>
-            <h2>Recent job openings</h2>
-            <p>Keep an eye on how your roles are performing</p>
+            <Subheading as="h2">Recent job openings</Subheading>
+            <Caption as="p">Keep an eye on how your roles are performing</Caption>
           </div>
           <Link className="text-link" to="/jobs">
             View all jobs <ArrowRight size={15} aria-hidden="true" />

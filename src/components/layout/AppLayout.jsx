@@ -9,7 +9,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Avatar, SearchInput } from '../ui/index.js'
+import { Avatar, Overline, SearchInput } from '../ui/index.js'
 
 const pageTitles = {
   '/': 'Overview',
@@ -47,7 +47,7 @@ function AppLayout({ children }) {
           <ChevronDown size={16} aria-hidden="true" />
         </div>
 
-        <p className="nav-label">WORKSPACE</p>
+        <Overline className="nav-label">WORKSPACE</Overline>
         <nav className="primary-nav" aria-label="Main navigation">
           {navigation.map(({ label, to, icon: Icon, badge, end }) => (
             <NavLink

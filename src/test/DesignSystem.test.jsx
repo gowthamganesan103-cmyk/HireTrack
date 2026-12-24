@@ -3,13 +3,17 @@ import { describe, expect, it } from 'vitest'
 import {
   Avatar,
   Badge,
+  BodyText,
   Button,
   Card,
   CardTitle,
+  Caption,
   EmptyState,
+  PageHeading,
   SearchInput,
   SelectInput,
   Spinner,
+  Subheading,
   Textarea,
   TextInput,
 } from '../components/ui/index.js'
@@ -73,5 +77,23 @@ describe('HireTrack design system', () => {
     expect(screen.getByRole('status', { name: 'Loading applications' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No interviews yet' })).toBeInTheDocument()
 
+  })
+
+  it('provides semantic, responsive typography variants', () => {
+    render(
+      <>
+        <PageHeading>Recruitment overview</PageHeading>
+        <Subheading as="h2">Open roles</Subheading>
+        <BodyText muted>Review your team&apos;s progress.</BodyText>
+        <Caption as="p">Updated just now</Caption>
+      </>,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Recruitment overview', level: 1 }))
+      .toHaveClass('type-page-heading', 'max-[480px]:text-2xl')
+    expect(screen.getByRole('heading', { name: 'Open roles', level: 2 }))
+      .toHaveClass('type-subheading')
+    expect(screen.getByText("Review your team's progress.")).toHaveClass('type-body-muted')
+    expect(screen.getByText('Updated just now')).toHaveClass('type-caption')
   })
 })

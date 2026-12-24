@@ -40,7 +40,7 @@ npm run lint
 
 ## Design system
 
-Tailwind CSS v4 theme tokens are defined in `src/styles/tokens.css` and loaded from `src/index.css`. The palette, typography, spacing, radii, shadows, and responsive breakpoints are available as Tailwind utilities (for example `bg-primary-600`, `text-muted`, `rounded-card`, and `p-card`).
+Tailwind CSS v4 theme tokens are defined in `src/styles/tokens.css`, semantic typography utilities are in `src/styles/typography.css`, and global font, page, link, and focus defaults are in `src/index.css`. The palette, typography, spacing, radii, shadows, and responsive breakpoints are available as Tailwind utilities (for example `bg-primary-600`, `text-muted`, `rounded-card`, and `p-card`). Reusable `PageHeading`, `SectionHeading`, `Subheading`, `BodyText`, `Caption`, and `Overline` components keep page copy consistent and adapt page headings for smaller screens.
 
 Reusable controls and layout primitives are exported from `src/components/ui/index.js`: `Button`, `TextInput`, `SearchInput`, `SelectInput`, `Textarea`, `Card`, `Badge`, `Avatar`, `Spinner`, and `EmptyState`. Buttons support primary, secondary, outline, and danger variants. Form controls connect labels, helper text, and validation errors for assistive technology; interactive components include visible keyboard focus and disabled states.
 

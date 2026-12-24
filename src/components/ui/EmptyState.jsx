@@ -19,8 +19,8 @@ function EmptyState({
         {icon}
       </span>
       <div className="grid gap-1.5">
-        <h2 className="text-label text-text">{title}</h2>
-        {description && <p className="max-w-md text-sm leading-5 text-muted">{description}</p>}
+        <h2 className="type-subheading text-text">{title}</h2>
+        {description && <p className="type-body-muted max-w-prose">{description}</p>}
       </div>
       {action}
     </section>

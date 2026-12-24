@@ -1,21 +1,76 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/typography.css";
 @import "./App.css";
 
 html { overflow-x: clip; }
 
-:root {
-  font-family: var(--font-sans);
-  color: var(--color-text);
-  background: var(--color-background);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
-  font-weight: 400;
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-background);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1, h2, h3 {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  h1 {
+    font-size: var(--text-page);
+    font-weight: var(--text-page--font-weight);
+    line-height: var(--text-page--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-section);
+    font-weight: var(--text-section--font-weight);
+    line-height: var(--text-section--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-subheading);
+    font-weight: var(--text-subheading--font-weight);
+    line-height: var(--text-subheading--line-height);
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+
+  a {
+    color: var(--color-primary-700);
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+    transition: color 150ms ease;
+  }
+
+  a:hover {
+    color: var(--color-primary-800);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-700);
+    outline-offset: 2px;
+  }
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, a { -webkit-tap-highlight-color: transparent; }
