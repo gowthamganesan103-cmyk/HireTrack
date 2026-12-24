@@ -29,7 +29,7 @@ function CardTitle({ as: Component = 'h2', className, children, ...props }) {
   return (
     <Component
       {...props}
-      className={classNames('text-section text-text', className)}
+      className={classNames('type-section-heading', className)}
     >
       {children}
     </Component>
@@ -38,7 +38,7 @@ function CardTitle({ as: Component = 'h2', className, children, ...props }) {
 
 function CardDescription({ className, children, ...props }) {
   return (
-    <p {...props} className={classNames('text-sm leading-5 text-muted', className)}>
+    <p {...props} className={classNames('type-body-muted', className)}>
       {children}
     </p>
   )

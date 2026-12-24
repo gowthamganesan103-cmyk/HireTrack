@@ -19,7 +19,7 @@ function SelectInput({
 
   return (
     <div className="grid gap-1.5">
-      <label className="text-label text-secondary-700" htmlFor={controlId}>
+      <label className="type-label" htmlFor={controlId}>
         {label}
       </label>
       <select
@@ -32,12 +32,12 @@ function SelectInput({
         {children}
       </select>
       {helperText && (
-        <p className="text-xs leading-5 text-muted" id={helperId}>
+        <p className="type-caption" id={helperId}>
           {helperText}
         </p>
       )}
       {error && (
-        <p className="text-xs leading-5 text-danger-700" id={errorId} role="alert">
+        <p className="type-caption text-danger-700" id={errorId} role="alert">
           {error}
         </p>
       )}
