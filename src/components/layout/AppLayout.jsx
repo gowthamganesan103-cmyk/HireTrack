@@ -9,7 +9,15 @@ import {
   Settings2,
   UsersRound,
 } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
+
+const pageTitles = {
+  '/': 'Overview',
+  '/jobs': 'Job listings',
+  '/candidates': 'Candidates',
+  '/reports': 'Reports',
+  '/interviews': 'Interviews',
+}
 
 const navigation = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
@@ -19,6 +27,9 @@ const navigation = [
 ]
 
 function AppLayout({ children }) {
+  const { pathname } = useLocation()
+  const pageTitle = pageTitles[pathname] ?? 'Page not found'
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -80,7 +91,7 @@ function AppLayout({ children }) {
           <div className="breadcrumb">
             <span>Workspace</span>
             <span className="breadcrumb-divider">/</span>
-            <strong>Overview</strong>
+            <strong>{pageTitle}</strong>
           </div>
           <div className="topbar-actions">
             <label className="global-search">
@@ -92,7 +103,9 @@ function AppLayout({ children }) {
               <Bell size={18} aria-hidden="true" />
               <span />
             </button>
-            <div className="topbar-avatar" aria-label="Alex Morgan profile">AM</div>
+            <div className="topbar-avatar" role="img" aria-label="Alex Morgan profile">
+              AM
+            </div>
           </div>
         </header>
 

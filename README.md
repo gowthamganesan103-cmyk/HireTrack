@@ -6,7 +6,7 @@ HireTrack is a frontend-only recruitment management platform for administrators,
 
 - Responsive workspace navigation and top bar
 - Dashboard preview with hiring metrics, pipeline, interviews, and open roles
-- React Router routes for overview, jobs, candidates, reports, and not-found
+- React Router routes for overview, jobs, candidates, reports, interviews, and not-found
 - Tailwind CSS v4 integration for upcoming feature development
 - Vitest and React Testing Library smoke tests
 

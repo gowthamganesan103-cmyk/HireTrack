@@ -9,6 +9,7 @@ import {
   Plus,
   UsersRound,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 const metrics = [
   {
@@ -129,9 +130,9 @@ function DashboardPage() {
               ))}
             </div>
           </div>
-          <a className="text-link" href="/reports">
+          <Link className="text-link" to="/reports">
             View pipeline report <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          </Link>
         </article>
 
         <article className="panel activity-panel">
@@ -171,9 +172,9 @@ function DashboardPage() {
               <div className="interview-person amber-person">TK</div>
             </div>
           </div>
-          <a className="text-link" href="/interviews">
+          <Link className="text-link" to="/interviews">
             View interview calendar <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          </Link>
         </article>
       </section>
 
@@ -183,9 +184,9 @@ function DashboardPage() {
             <h2>Recent job openings</h2>
             <p>Keep an eye on how your roles are performing</p>
           </div>
-          <a className="text-link" href="/jobs">
+          <Link className="text-link" to="/jobs">
             View all jobs <ArrowRight size={15} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
         <div className="jobs-table-wrap">
           <table className="jobs-table">

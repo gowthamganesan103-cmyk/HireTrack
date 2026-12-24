@@ -10,6 +10,7 @@ describe('HireTrack application shell', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeDefined()
     expect(screen.getByRole('heading', { name: /good morning, alex/i })).toBeDefined()
     expect(screen.getByRole('region', { name: 'Hiring overview metrics' })).toBeDefined()
+    expect(screen.getByRole('img', { name: 'Alex Morgan profile' })).toBeDefined()
   })
 
   it('shows a useful not-found page for unknown routes', () => {
@@ -26,5 +27,15 @@ describe('HireTrack application shell', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Jobs' }))
 
     expect(screen.getByRole('heading', { name: 'Job listings' })).toBeDefined()
+  })
+
+  it('navigates to the interview calendar from the dashboard', () => {
+    window.history.pushState({}, '', '/')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('link', { name: /view interview calendar/i }))
+
+    expect(screen.getByRole('heading', { name: 'Interviews' })).toBeDefined()
+    expect(screen.getByText('Interviews', { selector: '.breadcrumb strong' })).toBeDefined()
   })
 })
