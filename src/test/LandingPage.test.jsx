@@ -29,8 +29,11 @@ describe('HireTrack landing page', () => {
       '#how-it-works',
       '#for-teams',
       '#stories',
+      '/features',
+      '/about',
+      '/contact',
     ])
-    footerLinks.forEach((link) => {
+    footerLinks.filter((link) => link.getAttribute('href').startsWith('#')).forEach((link) => {
       expect(document.getElementById(link.getAttribute('href').slice(1))).toBeInTheDocument()
     })
 

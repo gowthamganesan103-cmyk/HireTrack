@@ -1,7 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout.jsx'
+import AboutPage from '../pages/AboutPage.jsx'
+import ContactPage from '../pages/ContactPage.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
 import AuthPage from '../pages/AuthPage.jsx'
+import FeaturesPage from '../pages/FeaturesPage.jsx'
 import LandingPage from '../pages/LandingPage.jsx'
 import ModulePage from '../pages/ModulePage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
@@ -10,6 +13,9 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/features" element={<FeaturesPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/dashboard" element={<AppLayout><DashboardPage /></AppLayout>} />

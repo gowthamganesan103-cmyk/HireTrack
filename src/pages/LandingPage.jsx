@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,13 +7,11 @@ import {
   Check,
   CircleCheck,
   Layers3,
-  Menu,
   MessageSquareQuote,
   ShieldCheck,
   Sparkles,
   Target,
   UsersRound,
-  X,
   Zap,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -30,14 +27,8 @@ import {
   SectionHeading,
   Subheading,
 } from '../components/ui/index.js'
+import PublicLayout from '../components/layout/PublicLayout.jsx'
 import './LandingPage.css'
-
-const navigation = [
-  { label: 'Platform', href: '#platform' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'For teams', href: '#for-teams' },
-  { label: 'Stories', href: '#stories' },
-]
 
 const features = [
   {
@@ -143,21 +134,6 @@ const testimonials = [
   },
 ]
 
-function Brand({ footer = false }) {
-  return (
-    <Link
-      className={`inline-flex items-center gap-2.5 font-bold tracking-tight ${footer ? 'text-white' : 'text-secondary-900'}`}
-      to="/"
-      aria-label="HireTrack home"
-    >
-      <span className="grid size-9 place-items-center rounded-xl bg-primary-600 text-white shadow-sm">
-        <BriefcaseBusiness size={19} aria-hidden="true" />
-      </span>
-      <span className="text-xl">HireTrack</span>
-    </Link>
-  )
-}
-
 function DashboardPreview() {
   return (
     <div className="landing-preview relative mx-auto w-full max-w-[610px] rounded-[2rem] border border-primary-100 p-3 shadow-float sm:p-5">
@@ -241,74 +217,8 @@ function DashboardPreview() {
 }
 
 function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuButtonRef = useRef(null)
-
-  function closeMenu() {
-    setMenuOpen(false)
-    menuButtonRef.current?.focus()
-  }
-
-  function handleMenuKeyDown(event) {
-    if (event.key === 'Escape' && menuOpen) {
-      event.preventDefault()
-      closeMenu()
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-surface text-text">
-      <header
-        className="sticky top-0 z-30 border-b border-border/80 bg-surface/95 backdrop-blur"
-        onKeyDown={handleMenuKeyDown}
-      >
-        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Brand />
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
-            {navigation.map(({ label, href }) => (
-              <a className="text-sm font-medium text-secondary-700 transition-colors hover:text-primary-700" href={href} key={href}>
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button as={Link} to="/login" variant="outline" size="sm" className="landing-header-login">
-              Log in
-            </Button>
-            <Button as={Link} to="/register" size="sm">
-              <span className="landing-header-cta-full">Get started</span>
-              <span className="landing-header-cta-short">Start</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Button>
-            <button
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="grid size-9 place-items-center rounded-control text-secondary-700 hover:bg-secondary-100 focus-visible:outline-2 focus-visible:outline-primary-700 lg:hidden"
-              onClick={() => setMenuOpen(!menuOpen)}
-              ref={menuButtonRef}
-              type="button"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-        {menuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="grid gap-1 border-t border-border bg-surface p-3 lg:hidden"
-          >
-            {navigation.map(({ label, href }) => (
-              <a className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-700 hover:bg-secondary-50 hover:text-primary-700" href={href} key={href} onClick={closeMenu}>
-                {label}
-              </a>
-            ))}
-            <Link className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary-700 hover:bg-secondary-50 hover:text-primary-700" to="/login" onClick={closeMenu}>
-              Log in
-            </Link>
-          </nav>
-        )}
-      </header>
-
+    <PublicLayout landing>
       <main>
         <section className="landing-hero relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28" id="top">
           <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
@@ -521,38 +431,7 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="bg-secondary-900 px-4 py-12 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
-          <div>
-            <Brand footer />
-            <BodyText className="mt-4 max-w-sm text-sm leading-6 text-white/65">
-              A connected workspace for the people and decisions behind every great hire.
-            </BodyText>
-          </div>
-          <div>
-            <Subheading as="h2" className="text-white">Explore</Subheading>
-            <nav aria-label="Footer navigation" className="mt-4 grid justify-items-start gap-3 text-sm text-white/70">
-              <a className="transition-colors hover:text-white" href="#platform">Platform</a>
-              <a className="transition-colors hover:text-white" href="#how-it-works">How it works</a>
-              <a className="transition-colors hover:text-white" href="#for-teams">For teams</a>
-              <a className="transition-colors hover:text-white" href="#stories">Stories</a>
-            </nav>
-          </div>
-          <div>
-            <Subheading as="h2" className="text-white">Get started</Subheading>
-            <nav aria-label="Account navigation" className="mt-4 grid justify-items-start gap-3 text-sm text-white/70">
-              <Link className="transition-colors hover:text-white" to="/register">Create a workspace</Link>
-              <Link className="transition-colors hover:text-white" to="/login">Log in</Link>
-              <Link className="transition-colors hover:text-white" to="/dashboard">Explore demo dashboard</Link>
-            </nav>
-          </div>
-        </div>
-        <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-2 border-t border-white/15 pt-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <span>© HireTrack. Frontend demo.</span>
-          <span>Sample content and figures are illustrative only.</span>
-        </div>
-      </footer>
-    </div>
+    </PublicLayout>
   )
 }
 
