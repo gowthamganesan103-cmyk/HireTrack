@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { canScheduleInterview, mockApplications } from '../data/mockApplications.js'
 import { interviewOutcomeStages } from '../data/interviews.js'
+import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
 import { ApplicationContext } from './applicationContext.js'
 
 function ApplicationProvider({ children }) {
   const [applications, setApplications] = useState(mockApplications)
+  const [jobs, setJobs] = useState(mockJobs)
   const [interviews, setInterviews] = useState([])
   const [activity, setActivity] = useState([])
+  const nextJobNumber = useRef(mockJobs.length + 1)
 
   function recordActivity(event) {
     const now = new Date()
@@ -55,6 +58,48 @@ function ApplicationProvider({ children }) {
       previousStage: application.stage,
       stage: nextStage,
     })
+  }
+
+  function createJob({ title, department, location, employmentType, status }) {
+    const jobFields = { title, department, location, employmentType }
+    for (const [field, value] of Object.entries(jobFields)) {
+      if (typeof value !== 'string' || !value.trim()) {
+        throw new Error(`Cannot create a job with an empty ${field}.`)
+      }
+    }
+    if (!Object.prototype.hasOwnProperty.call(jobStatusVariants, status)) {
+      throw new Error(`Cannot create a job with unknown status: ${status}`)
+    }
+
+    const now = new Date()
+    const titleWords = title.trim().split(/\s+/)
+    const initials = titleWords.length > 1
+      ? `${titleWords[0][0]}${titleWords[titleWords.length - 1][0]}`.toUpperCase()
+      : title.trim().slice(0, 2).toUpperCase()
+    const job = {
+      id: `job-${String(nextJobNumber.current).padStart(3, '0')}`,
+      initials,
+      title: title.trim(),
+      company: mockJobs[0].company,
+      department: department.trim(),
+      location: location.trim(),
+      employmentType: employmentType.trim(),
+      status,
+      postedAt: [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-'),
+      postedLabel: new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(now),
+      tone: 'violet',
+    }
+
+    nextJobNumber.current += 1
+    setJobs((currentJobs) => [job, ...currentJobs])
   }
 
   function scheduleInterview({ applicationId, date, time, interviewer }) {
@@ -157,8 +202,10 @@ function ApplicationProvider({ children }) {
     <ApplicationContext.Provider
       value={{
         applications,
+        jobs,
         interviews,
         activity,
+        createJob,
         updateApplicationStage,
         scheduleInterview,
         completeInterview,

@@ -18,6 +18,7 @@ function canScheduleInterview(application) {
 const mockApplications = [
   {
     id: 'application-001',
+    jobId: 'job-001',
     candidate: 'Jordan Lee',
     role: 'Product Designer',
     appliedAt: '2026-12-21',
@@ -26,6 +27,7 @@ const mockApplications = [
   },
   {
     id: 'application-002',
+    jobId: 'job-002',
     candidate: 'Sam Rivera',
     role: 'Senior Software Engineer',
     appliedAt: '2026-12-20',
@@ -34,6 +36,7 @@ const mockApplications = [
   },
   {
     id: 'application-003',
+    jobId: 'job-003',
     candidate: 'Taylor Kim',
     role: 'Growth Marketing Lead',
     appliedAt: '2026-12-19',
@@ -42,6 +45,7 @@ const mockApplications = [
   },
   {
     id: 'application-004',
+    jobId: 'job-005',
     candidate: 'Avery Chen',
     role: 'UX Researcher',
     appliedAt: '2026-12-18',
@@ -50,6 +54,7 @@ const mockApplications = [
   },
   {
     id: 'application-005',
+    jobId: 'job-004',
     candidate: 'Morgan Patel',
     role: 'Customer Success Manager',
     appliedAt: '2026-12-17',
@@ -58,6 +63,7 @@ const mockApplications = [
   },
   {
     id: 'application-006',
+    jobId: 'job-006',
     candidate: 'Casey Brooks',
     role: 'Data Analyst',
     appliedAt: '2026-12-16',

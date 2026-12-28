@@ -8,8 +8,8 @@ describe('HireTrack job listings', () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Job listings' })).toBeInTheDocument()
-    expect(screen.getByText('JOBS WORKSPACE · SAMPLE DATA')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 sample jobs')
+    expect(screen.getByText('JOBS WORKSPACE · SESSION DATA')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 job listings')
 
     const listings = screen.getByRole('list', { name: 'Job listings' })
     expect(within(listings).getAllByRole('listitem')).toHaveLength(6)
@@ -31,12 +31,12 @@ describe('HireTrack job listings', () => {
     const search = screen.getByRole('searchbox', { name: 'Search jobs' })
     fireEvent.change(search, { target: { value: 'ENGINEERING' } })
 
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 6 sample jobs')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 6 job listings')
     expect(screen.getByRole('heading', { name: 'Senior Software Engineer' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Product Designer' })).not.toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'remote' } })
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 4 of 6 sample jobs')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 4 of 6 job listings')
   })
 
   it('filters by status and clears combined filters from the no-results state', () => {
@@ -46,18 +46,18 @@ describe('HireTrack job listings', () => {
     const statusFilter = screen.getByRole('combobox', { name: 'Filter by status' })
     fireEvent.change(statusFilter, { target: { value: 'In review' } })
 
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 6 sample jobs')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 6 job listings')
     expect(screen.getByRole('heading', { name: 'Growth Marketing Lead' })).toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search jobs' }), {
       target: { value: 'engineering' },
     })
 
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 6 sample jobs')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 6 job listings')
     expect(screen.getByRole('heading', { name: 'No matching jobs' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear search and filters' }))
 
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 sample jobs')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 job listings')
     expect(screen.getByRole('list', { name: 'Job listings' })).toBeInTheDocument()
   })
 })
