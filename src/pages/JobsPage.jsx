@@ -26,9 +26,10 @@ const statusOptions = [
 ]
 
 function JobsPage() {
-  const { applications, jobs } = useApplications()
+  const { applications, jobs, closeJob, reopenJob } = useApplications()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
+  const [jobActionMessage, setJobActionMessage] = useState('')
   const normalizedSearch = search.trim().toLowerCase()
   const filteredJobs = jobs.filter((job) => {
     const matchesSearch = [
@@ -46,6 +47,16 @@ function JobsPage() {
   function clearFilters() {
     setSearch('')
     setStatus('all')
+  }
+
+  function handleCloseJob(job) {
+    closeJob(job.id)
+    setJobActionMessage(`${job.title} closed. Existing applications remain attached.`)
+  }
+
+  function handleReopenJob(job) {
+    reopenJob(job.id)
+    setJobActionMessage(`${job.title} reopened as active.`)
   }
 
   return (
@@ -101,6 +112,7 @@ function JobsPage() {
           </Button>
         )}
       </div>
+      <p aria-live="polite" className="sr-only">{jobActionMessage}</p>
 
       {filteredJobs.length > 0 ? (
         <ul
@@ -112,6 +124,8 @@ function JobsPage() {
               <JobCard
                 applicantCount={countApplicationsForJob(job, applications)}
                 job={job}
+                onClose={handleCloseJob}
+                onReopen={handleReopenJob}
               />
             </li>
           ))}
@@ -131,7 +145,7 @@ function JobsPage() {
   )
 }
 
-function JobCard({ job, applicantCount }) {
+function JobCard({ job, applicantCount, onClose, onReopen }) {
   return (
     <Card as="article" className="flex h-full flex-col gap-5 p-5 transition-shadow hover:shadow-float">
       <div className="flex items-start justify-between gap-3">
@@ -172,6 +186,36 @@ function JobCard({ job, applicantCount }) {
         <time dateTime={job.postedAt}>
           {job.status === 'Draft' ? 'Created' : 'Posted'} {job.postedLabel}
         </time>
+      </div>
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+        <Button
+          aria-label={`Edit ${job.title} — ${job.department} — ${job.location}`}
+          as={Link}
+          size="sm"
+          to={`/jobs/${job.id}/edit`}
+          variant="outline"
+        >
+          Edit
+        </Button>
+        {job.status === 'Closed' ? (
+          <Button
+            aria-label={`Reopen ${job.title} — ${job.department} — ${job.location}`}
+            onClick={() => onReopen(job)}
+            size="sm"
+            variant="outline"
+          >
+            Reopen job
+          </Button>
+        ) : (
+          <Button
+            aria-label={`Close ${job.title} — ${job.department} — ${job.location}`}
+            onClick={() => onClose(job)}
+            size="sm"
+            variant="outline"
+          >
+            Close job
+          </Button>
+        )}
       </div>
     </Card>
   )

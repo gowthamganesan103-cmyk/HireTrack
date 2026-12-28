@@ -29,7 +29,8 @@ const navigation = [
 
 function AppLayout({ children }) {
   const { pathname } = useLocation()
-  const pageTitle = pageTitles[pathname] ?? 'Page not found'
+  const isEditJobPage = /^\/jobs\/[^/]+\/edit$/.test(pathname)
+  const pageTitle = pageTitles[pathname] ?? (isEditJobPage ? 'Edit job' : 'Page not found')
 
   return (
     <div className="app-shell">

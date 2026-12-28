@@ -10,7 +10,7 @@ HireTrack is a frontend-only recruitment management platform for administrators,
 - Clearly labeled mock login and registration routes (no credentials or account data are stored)
 - Inline authentication validation, accessible password visibility controls, and registration password confirmation
 - Searchable, status-filtered sample job listings shared with the dashboard preview
-- Session-only job creation with validation and dashboard/listing updates
+- Session-only job creation, editing, closing, and reopening with application records preserved
 - Searchable candidate applications with stage filters and local-only pipeline updates
 - Candidate-specific application history for stage changes and scheduled interviews
 - Interview scheduling from eligible applications, with session-only completion outcomes, notes, cancellations, and a calendar
