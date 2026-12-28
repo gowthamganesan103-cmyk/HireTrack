@@ -24,6 +24,7 @@ function CandidatesPage() {
   const {
     applications,
     interviews,
+    activity,
     scheduleInterview,
     updateApplicationStage,
   } = useApplications()
@@ -129,6 +130,10 @@ function CandidatesPage() {
             const latestInterview = [...interviews]
               .reverse()
               .find(({ applicationId }) => applicationId === application.id)
+            const applicationHistory = activity
+              .filter(({ applicationId }) => applicationId === application.id)
+              .reverse()
+            const historyEntryCount = applicationHistory.length + 1
 
             return (
               <li key={application.id}>
@@ -173,6 +178,40 @@ function CandidatesPage() {
                       <Link className="text-link" to="/interviews">View calendar</Link>
                     </p>
                   )}
+                  <details className="border-t border-border pt-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
+                      Application history · this session ({historyEntryCount}{' '}
+                      {historyEntryCount === 1 ? 'entry' : 'entries'})
+                    </summary>
+                    <ol
+                      aria-label={`Application history for ${application.candidate}`}
+                      className="mt-3 grid gap-3 border-l-2 border-primary-100 pl-4"
+                    >
+                      <li className="grid gap-1 text-sm">
+                        <strong className="text-secondary-800">Application submitted</strong>
+                        <time className="text-xs text-muted" dateTime={application.appliedAt}>
+                          {application.appliedLabel}
+                        </time>
+                      </li>
+                      {applicationHistory.map((event) => (
+                        <li className="grid gap-1 text-sm" key={event.id}>
+                          <strong className="text-secondary-800">
+                            {event.type === 'interview-scheduled'
+                              ? 'Interview scheduled'
+                              : 'Stage changed'}
+                          </strong>
+                          <span className="text-secondary-700">
+                            {event.type === 'interview-scheduled'
+                              ? `${event.interviewer} · ${event.date} at ${event.time}`
+                              : `${event.previousStage} → ${event.stage}`}
+                          </span>
+                          <time className="text-xs text-muted" dateTime={event.createdAt}>
+                            {event.dateTimeLabel}
+                          </time>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
                   {canScheduleInterview(application) && (
                     openInterviewApplicationId === application.id ? (
                       <form

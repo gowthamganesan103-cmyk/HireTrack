@@ -13,6 +13,10 @@ function ApplicationProvider({ children }) {
       hour: 'numeric',
       minute: '2-digit',
     }).format(now)
+    const dateTimeLabel = new Intl.DateTimeFormat('en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(now)
 
     setActivity((currentActivity) => [
       {
@@ -20,6 +24,7 @@ function ApplicationProvider({ children }) {
         id: `activity-${currentActivity.length + 1}`,
         createdAt: now.toISOString(),
         timeLabel,
+        dateTimeLabel,
       },
       ...currentActivity,
     ])
@@ -43,6 +48,7 @@ function ApplicationProvider({ children }) {
     )
     recordActivity({
       type: 'stage-updated',
+      applicationId,
       candidate: application.candidate,
       role: application.role,
       previousStage: application.stage,
@@ -74,6 +80,7 @@ function ApplicationProvider({ children }) {
     updateApplicationStage(applicationId, 'Interview')
     recordActivity({
       type: 'interview-scheduled',
+      applicationId,
       candidate: application.candidate,
       role: application.role,
       date,
