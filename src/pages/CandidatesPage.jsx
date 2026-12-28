@@ -16,14 +16,29 @@ import {
 import {
   applicationStages,
   applicationStageVariants,
-  mockApplications,
+  canScheduleInterview,
 } from '../data/mockApplications.js'
+import { useApplications } from '../hooks/useApplications.js'
 
 function CandidatesPage() {
-  const [applications, setApplications] = useState(mockApplications)
+  const {
+    applications,
+    interviews,
+    scheduleInterview,
+    updateApplicationStage,
+  } = useApplications()
   const [search, setSearch] = useState('')
   const [stageFilter, setStageFilter] = useState('all')
   const [stageUpdateMessage, setStageUpdateMessage] = useState('')
+  const [openInterviewApplicationId, setOpenInterviewApplicationId] = useState(null)
+  const [minimumInterviewDate] = useState(() => {
+    const currentDate = new Date()
+    return [
+      currentDate.getFullYear(),
+      String(currentDate.getMonth() + 1).padStart(2, '0'),
+      String(currentDate.getDate()).padStart(2, '0'),
+    ].join('-')
+  })
   const normalizedSearch = search.trim().toLowerCase()
   const filteredApplications = applications.filter((application) => {
     const matchesSearch = [application.candidate, application.role]
@@ -35,14 +50,21 @@ function CandidatesPage() {
 
   function updateStage(applicationId, nextStage) {
     const application = applications.find(({ id }) => id === applicationId)
-    setApplications((currentApplications) =>
-      currentApplications.map((currentApplication) =>
-        currentApplication.id === applicationId
-          ? { ...currentApplication, stage: nextStage }
-          : currentApplication,
-      ),
-    )
+    updateApplicationStage(applicationId, nextStage)
     setStageUpdateMessage(`${application.candidate}'s stage updated to ${nextStage}.`)
+  }
+
+  function handleScheduleInterview(event, application) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    scheduleInterview({
+      applicationId: application.id,
+      date: formData.get('date'),
+      time: formData.get('time'),
+      interviewer: formData.get('interviewer').trim(),
+    })
+    setOpenInterviewApplicationId(null)
+    setStageUpdateMessage(`Interview scheduled for ${application.candidate}.`)
   }
 
   function clearFilters() {
@@ -103,42 +125,108 @@ function CandidatesPage() {
           aria-label="Candidate applications"
           className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
-          {filteredApplications.map((application) => (
-            <li key={application.id}>
-              <Card as="article" className="grid gap-5 p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Subheading as="h2" className="break-words">
-                      {application.candidate}
-                    </Subheading>
-                    <BodyText className="mt-1 text-sm text-muted">
-                      {application.role}
-                    </BodyText>
-                  </div>
-                  <Badge variant={applicationStageVariants[application.stage]}>
-                    {application.stage}
-                  </Badge>
-                </div>
+          {filteredApplications.map((application) => {
+            const latestInterview = [...interviews]
+              .reverse()
+              .find(({ applicationId }) => applicationId === application.id)
 
-                <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-sm text-muted">
-                    <CalendarDays size={15} aria-hidden="true" />
-                    Applied <time dateTime={application.appliedAt}>{application.appliedLabel}</time>
-                  </span>
-                  <SelectInput
-                    className="sm:max-w-52"
-                    label={`Application stage for ${application.candidate}`}
-                    onChange={(event) => updateStage(application.id, event.target.value)}
-                    value={application.stage}
-                  >
-                    {applicationStages.map((stage) => (
-                      <option key={stage} value={stage}>{stage}</option>
-                    ))}
-                  </SelectInput>
-                </div>
-              </Card>
-            </li>
-          ))}
+            return (
+              <li key={application.id}>
+                <Card as="article" className="grid gap-5 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Subheading as="h2" className="break-words">
+                        {application.candidate}
+                      </Subheading>
+                      <BodyText className="mt-1 text-sm text-muted">
+                        {application.role}
+                      </BodyText>
+                    </div>
+                    <Badge variant={applicationStageVariants[application.stage]}>
+                      {application.stage}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-end sm:justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-sm text-muted">
+                      <CalendarDays size={15} aria-hidden="true" />
+                      Applied <time dateTime={application.appliedAt}>{application.appliedLabel}</time>
+                    </span>
+                    <SelectInput
+                      className="sm:max-w-52"
+                      label={`Application stage for ${application.candidate}`}
+                      onChange={(event) => updateStage(application.id, event.target.value)}
+                      value={application.stage}
+                    >
+                      {applicationStages.map((stage) => (
+                        <option key={stage} value={stage}>{stage}</option>
+                      ))}
+                    </SelectInput>
+                  </div>
+                  {latestInterview && (
+                    <p className="m-0 text-sm text-secondary-700">
+                      Interview scheduled for{' '}
+                      <time dateTime={`${latestInterview.date}T${latestInterview.time}`}>
+                        {latestInterview.date} at {latestInterview.time}
+                      </time>
+                      {' '}with {latestInterview.interviewer}.{' '}
+                      <Link className="text-link" to="/interviews">View calendar</Link>
+                    </p>
+                  )}
+                  {canScheduleInterview(application) && (
+                    openInterviewApplicationId === application.id ? (
+                      <form
+                        aria-label={`Schedule interview for ${application.candidate}`}
+                        className="grid gap-4 border-t border-border pt-4"
+                        onSubmit={(event) => handleScheduleInterview(event, application)}
+                      >
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <TextInput
+                            label={`Interview date for ${application.candidate}`}
+                            min={minimumInterviewDate}
+                            name="date"
+                            required
+                            type="date"
+                          />
+                          <TextInput
+                            label={`Interview time for ${application.candidate}`}
+                            name="time"
+                            required
+                            type="time"
+                          />
+                        </div>
+                        <TextInput
+                          label={`Interviewer for ${application.candidate}`}
+                          name="interviewer"
+                          required
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" type="submit">Schedule interview</Button>
+                          <Button
+                            onClick={() => setOpenInterviewApplicationId(null)}
+                            size="sm"
+                            variant="outline"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <Button
+                        aria-label={`Schedule interview for ${application.candidate}`}
+                        className="justify-self-start"
+                        onClick={() => setOpenInterviewApplicationId(application.id)}
+                        size="sm"
+                        variant="outline"
+                      >
+                        Schedule interview
+                      </Button>
+                    )
+                  )}
+                </Card>
+              </li>
+            )
+          })}
         </ul>
       ) : (
         <EmptyState
