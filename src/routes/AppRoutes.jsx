@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout.jsx'
 import AboutPage from '../pages/AboutPage.jsx'
+import CandidatesPage from '../pages/CandidatesPage.jsx'
 import ContactPage from '../pages/ContactPage.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
 import AuthPage from '../pages/AuthPage.jsx'
@@ -21,7 +22,7 @@ function AppRoutes() {
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/dashboard" element={<AppLayout><DashboardPage /></AppLayout>} />
       <Route path="/jobs" element={<AppLayout><JobsPage /></AppLayout>} />
-      <Route path="/candidates" element={<AppLayout><ModulePage title="Candidates" /></AppLayout>} />
+      <Route path="/candidates" element={<AppLayout><CandidatesPage /></AppLayout>} />
       <Route path="/reports" element={<AppLayout><ModulePage title="Reports" /></AppLayout>} />
       <Route path="/interviews" element={<AppLayout><ModulePage title="Interviews" /></AppLayout>} />
       <Route path="*" element={<AppLayout><NotFoundPage /></AppLayout>} />
