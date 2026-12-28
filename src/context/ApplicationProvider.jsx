@@ -5,8 +5,35 @@ import { ApplicationContext } from './applicationContext.js'
 function ApplicationProvider({ children }) {
   const [applications, setApplications] = useState(mockApplications)
   const [interviews, setInterviews] = useState([])
+  const [activity, setActivity] = useState([])
+
+  function recordActivity(event) {
+    const now = new Date()
+    const timeLabel = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(now)
+
+    setActivity((currentActivity) => [
+      {
+        ...event,
+        id: `activity-${currentActivity.length + 1}`,
+        createdAt: now.toISOString(),
+        timeLabel,
+      },
+      ...currentActivity,
+    ])
+  }
 
   function updateApplicationStage(applicationId, nextStage) {
+    const application = applications.find(({ id }) => id === applicationId)
+    if (!application) {
+      throw new Error(`Cannot update unknown application: ${applicationId}`)
+    }
+    if (application.stage === nextStage) {
+      return
+    }
+
     setApplications((currentApplications) =>
       currentApplications.map((application) =>
         application.id === applicationId
@@ -14,6 +41,13 @@ function ApplicationProvider({ children }) {
           : application,
       ),
     )
+    recordActivity({
+      type: 'stage-updated',
+      candidate: application.candidate,
+      role: application.role,
+      previousStage: application.stage,
+      stage: nextStage,
+    })
   }
 
   function scheduleInterview({ applicationId, date, time, interviewer }) {
@@ -38,11 +72,19 @@ function ApplicationProvider({ children }) {
       },
     ])
     updateApplicationStage(applicationId, 'Interview')
+    recordActivity({
+      type: 'interview-scheduled',
+      candidate: application.candidate,
+      role: application.role,
+      date,
+      time,
+      interviewer,
+    })
   }
 
   return (
     <ApplicationContext.Provider
-      value={{ applications, interviews, updateApplicationStage, scheduleInterview }}
+      value={{ applications, interviews, activity, updateApplicationStage, scheduleInterview }}
     >
       {children}
     </ApplicationContext.Provider>

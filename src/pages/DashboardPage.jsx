@@ -1,11 +1,7 @@
 import {
-  ArrowDownRight,
   ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
-  CircleCheck,
-  ChevronDown,
   CircleUserRound,
   Plus,
   UsersRound,
@@ -23,90 +19,66 @@ import {
   Subheading,
 } from '../components/ui/index.js'
 import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
+import { useApplications } from '../hooks/useApplications.js'
+import { countApplicationsForRole } from '../utils/applications.js'
 
-const metrics = [
-  {
-    label: 'Active jobs',
-    value: '24',
-    change: '+12.5%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: BriefcaseBusiness,
-    color: 'violet',
-  },
-  {
-    label: 'Total candidates',
-    value: '1,284',
-    change: '+8.2%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: UsersRound,
-    color: 'blue',
-  },
-  {
-    label: 'Interviews',
-    value: '38',
-    change: '−3.4%',
-    direction: 'down',
-    detail: 'vs. last month',
-    icon: CalendarDays,
-    color: 'amber',
-  },
-  {
-    label: 'Offers accepted',
-    value: '16',
-    change: '+18.7%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: CircleUserRound,
-    color: 'green',
-  },
+const pipelineStages = [
+  { name: 'Applied', color: 'stage-violet' },
+  { name: 'Screening', color: 'stage-blue' },
+  { name: 'Interview', color: 'stage-amber' },
+  { name: 'Offer', color: 'stage-green' },
 ]
-
-const stages = [
-  { name: 'Applied', count: 482, color: 'stage-violet' },
-  { name: 'Screening', count: 218, color: 'stage-blue' },
-  { name: 'Interview', count: 86, color: 'stage-amber' },
-  { name: 'Offer', count: 32, color: 'stage-green' },
-]
-
-const pipelineTotal = stages.reduce((total, stage) => total + stage.count, 0)
-const largestStage = Math.max(...stages.map((stage) => stage.count))
-
-const recentActivity = [
-  {
-    title: 'Candidate moved to interview',
-    detail: 'Jordan Lee · Product Designer',
-    time: '15 min ago',
-    icon: UsersRound,
-    tone: 'violet',
-  },
-  {
-    title: 'Interview scheduled',
-    detail: 'Sam Rivera · Senior Engineer',
-    time: '1 hr ago',
-    icon: CalendarDays,
-    tone: 'blue',
-  },
-  {
-    title: 'New role published',
-    detail: 'Growth Marketing Lead · Marketing',
-    time: 'Yesterday',
-    icon: BriefcaseBusiness,
-    tone: 'amber',
-  },
-  {
-    title: 'Offer accepted',
-    detail: 'Taylor Kim · Product Designer',
-    time: 'Yesterday',
-    icon: CircleCheck,
-    tone: 'green',
-  },
-]
-
-const recentJobs = mockJobs.slice(0, 3)
 
 function DashboardPage() {
+  const { applications, interviews, activity } = useApplications()
+  const activeJobs = mockJobs.filter((job) => job.status === 'Active').length
+  const hiredCandidates = applications.filter((application) => application.stage === 'Hired').length
+  const metrics = [
+    {
+      label: 'Active jobs',
+      value: activeJobs,
+      detail: 'currently open',
+      icon: BriefcaseBusiness,
+      color: 'violet',
+    },
+    {
+      label: 'Total candidates',
+      value: applications.length,
+      detail: 'tracked applications',
+      icon: UsersRound,
+      color: 'blue',
+    },
+    {
+      label: 'Interviews',
+      value: interviews.length,
+      detail: 'scheduled this session',
+      icon: CalendarDays,
+      color: 'amber',
+    },
+    {
+      label: 'Offers accepted',
+      value: hiredCandidates,
+      detail: 'marked as hired',
+      icon: CircleUserRound,
+      color: 'green',
+    },
+  ]
+  const stages = pipelineStages.map((stage) => ({
+    ...stage,
+    count: applications.filter((application) => application.stage === stage.name).length,
+  }))
+  const pipelineTotal = stages.reduce((total, stage) => total + stage.count, 0)
+  const largestStage = Math.max(1, ...stages.map((stage) => stage.count))
+  const upcomingInterviews = [...interviews]
+    .sort((first, second) =>
+      `${first.date}T${first.time}`.localeCompare(`${second.date}T${second.time}`),
+    )
+    .slice(0, 3)
+  const recentJobs = mockJobs.slice(0, 3).map((job) => ({
+    ...job,
+    applicants: countApplicationsForRole(job.title, applications),
+  }))
+
   return (
     <>
       <section className="welcome-row">
@@ -126,7 +98,7 @@ function DashboardPage() {
       </section>
 
       <section className="metric-grid" aria-label="Hiring overview metrics">
-        {metrics.map(({ label, value, change, direction, detail, icon: Icon, color }) => (
+        {metrics.map(({ label, value, detail, icon: Icon, color }) => (
           <Card as="article" className="metric-card" key={label}>
             <div className="metric-heading">
               <span>{label}</span>
@@ -136,15 +108,7 @@ function DashboardPage() {
             </div>
             <div className="metric-value">{value}</div>
             <div className="metric-foot">
-              <span className={`metric-change ${direction}`}>
-                {direction === 'up' ? (
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                ) : (
-                  <ArrowDownRight size={14} aria-hidden="true" />
-                )}
-                {change}
-              </span>
-              <span>{detail}</span>
+              <span className="text-xs text-muted">{detail}</span>
             </div>
           </Card>
         ))}
@@ -155,27 +119,25 @@ function DashboardPage() {
           <div className="panel-heading">
             <div>
               <Subheading as="h2">Hiring pipeline</Subheading>
-              <Caption as="p">Stage bars are relative to the application count</Caption>
+              <Caption as="p">Stage bars are relative to active pipeline applications</Caption>
             </div>
-            <Button className="panel-range-button" size="xs" variant="outline">
-              Last 30 days <ChevronDown size={15} aria-hidden="true" />
-            </Button>
+            <Caption as="p">All tracked applications</Caption>
           </div>
           <div className="pipeline-chart">
             <div className="pipeline-total">
               <strong>{pipelineTotal.toLocaleString('en-US')}</strong>
-              <span>candidates in pipeline</span>
+              <span>active applications in pipeline</span>
             </div>
             <div className="pipeline-bars">
               {stages.map((stage) => (
                 <div className="pipeline-row" key={stage.name}>
                   <span className="pipeline-stage">{stage.name}</span>
                   <div
-                    aria-label={`${stage.name} candidates`}
+                    aria-label={`${stage.name} applications`}
                     aria-valuemax={largestStage}
                     aria-valuemin={0}
                     aria-valuenow={stage.count}
-                    aria-valuetext={`${stage.count} candidates`}
+                    aria-valuetext={`${stage.count} applications`}
                     className="pipeline-track"
                     role="meter"
                   >
@@ -198,39 +160,32 @@ function DashboardPage() {
           <div className="panel-heading">
             <div>
               <Subheading as="h2">Upcoming interviews</Subheading>
-              <Caption as="p">Your team&apos;s next conversations</Caption>
-            </div>
-            <button className="more-button" aria-label="More interview options">•••</button>
-          </div>
-          <div className="interview-list">
-            <div className="interview-item">
-              <div className="interview-time"><strong>10:30</strong><span>AM</span></div>
-              <div className="interview-marker violet-marker" />
-              <div className="interview-info">
-                <strong>Product Designer</strong>
-                <span>Jordan Lee · Round 2</span>
-              </div>
-              <Avatar name="Jordan Lee" size="xs" tone="primary" />
-            </div>
-            <div className="interview-item">
-              <div className="interview-time"><strong>01:00</strong><span>PM</span></div>
-              <div className="interview-marker blue-marker" />
-              <div className="interview-info">
-                <strong>Senior Engineer</strong>
-                <span>Sam Rivera · Technical</span>
-              </div>
-              <Avatar name="Sam Rivera" size="xs" tone="secondary" />
-            </div>
-            <div className="interview-item">
-              <div className="interview-time"><strong>03:15</strong><span>PM</span></div>
-              <div className="interview-marker amber-marker" />
-              <div className="interview-info">
-                <strong>Growth Marketing Lead</strong>
-                <span>Taylor Kim · Intro call</span>
-              </div>
-              <Avatar name="Taylor Kim" size="xs" tone="warm" />
+              <Caption as="p">Scheduled from candidate applications</Caption>
             </div>
           </div>
+          {upcomingInterviews.length > 0 ? (
+            <div className="interview-list">
+              {upcomingInterviews.map((interview) => (
+                <div className="interview-item" key={interview.id}>
+                  <div className="interview-time">
+                    <strong>{interview.time}</strong>
+                    <span>{interview.date}</span>
+                  </div>
+                  <div className="interview-marker violet-marker" />
+                  <div className="interview-info">
+                    <strong>{interview.candidate}</strong>
+                    <span>{interview.role} · {interview.interviewer}</span>
+                  </div>
+                  <Avatar name={interview.candidate} size="xs" tone="primary" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="my-5 text-sm text-muted">
+              No interviews scheduled yet.{' '}
+              <Link className="text-link" to="/candidates">Review applications</Link>
+            </p>
+          )}
           <Link className="text-link" to="/interviews">
             View interview calendar <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -245,22 +200,36 @@ function DashboardPage() {
         <div className="panel-heading">
           <div>
             <Subheading as="h2" id="recent-activity-heading">Recent activity</Subheading>
-            <Caption as="p">Latest updates in your sample hiring workflow</Caption>
+            <Caption as="p">Updates in this session</Caption>
           </div>
         </div>
         <ul aria-label="Recent activity feed" className="activity-feed">
-          {recentActivity.map(({ title, detail, time, icon: Icon, tone }) => (
-            <li className="activity-feed-item" key={`${title}-${detail}`}>
-              <span className={`activity-icon ${tone}`}>
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              <span className="activity-copy">
-                <strong>{title}</strong>
-                <span>{detail}</span>
-              </span>
-              <span className="activity-feed-time">{time}</span>
+          {activity.length > 0 ? activity.slice(0, 4).map((item) => {
+            const isInterview = item.type === 'interview-scheduled'
+            const Icon = isInterview ? CalendarDays : UsersRound
+            const detail = isInterview
+              ? `${item.candidate} · ${item.role} · ${item.date} at ${item.time}`
+              : `${item.candidate} · ${item.role}: ${item.previousStage} → ${item.stage}`
+
+            return (
+              <li className="activity-feed-item" key={item.id}>
+                <span className={`activity-icon ${isInterview ? 'blue' : 'violet'}`}>
+                  <Icon size={16} aria-hidden="true" />
+                </span>
+                <span className="activity-copy">
+                  <strong>{isInterview ? 'Interview scheduled' : 'Application stage updated'}</strong>
+                  <span>{detail}</span>
+                </span>
+                <time className="activity-feed-time" dateTime={item.createdAt}>
+                  {item.timeLabel}
+                </time>
+              </li>
+            )
+          }) : (
+            <li className="py-3 text-sm text-muted">
+              No application or interview updates in this session yet.
             </li>
-          ))}
+          )}
         </ul>
       </Card>
 
@@ -294,7 +263,12 @@ function DashboardPage() {
                     <small>{job.department} · {job.location}</small>
                   </td>
                   <td><Badge variant={jobStatusVariants[job.status]}>{job.status}</Badge></td>
-                  <td><strong>{job.applicants}</strong><span className="applicant-caption"> applicants</span></td>
+                  <td>
+                    <strong>{job.applicants}</strong>
+                    <span className="applicant-caption">
+                      {' '}{job.applicants === 1 ? 'applicant' : 'applicants'}
+                    </span>
+                  </td>
                   <td>{job.postedLabel}</td>
                   <td><button className="row-action" aria-label={`Open ${job.title} job`}>•••</button></td>
                 </tr>
@@ -317,7 +291,10 @@ function DashboardPage() {
                   <Badge variant={jobStatusVariants[job.status]}>{job.status}</Badge>
                 </div>
                 <div className="mobile-job-meta">
-                  <span><strong>{job.applicants}</strong> applicants</span>
+                  <span>
+                    <strong>{job.applicants}</strong>{' '}
+                    {job.applicants === 1 ? 'applicant' : 'applicants'}
+                  </span>
                   <span>Posted {job.postedLabel}</span>
                 </div>
               </article>

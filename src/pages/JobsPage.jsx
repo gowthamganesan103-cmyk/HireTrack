@@ -14,6 +14,8 @@ import {
   TextInput,
 } from '../components/ui/index.js'
 import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
+import { useApplications } from '../hooks/useApplications.js'
+import { countApplicationsForRole } from '../utils/applications.js'
 
 const statusOptions = [
   { value: 'all', label: 'All statuses' },
@@ -24,6 +26,7 @@ const statusOptions = [
 ]
 
 function JobsPage() {
+  const { applications } = useApplications()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const normalizedSearch = search.trim().toLowerCase()
@@ -100,7 +103,10 @@ function JobsPage() {
         >
           {filteredJobs.map((job) => (
             <li key={job.id}>
-              <JobCard job={job} />
+              <JobCard
+                applicantCount={countApplicationsForRole(job.title, applications)}
+                job={job}
+              />
             </li>
           ))}
         </ul>
@@ -119,7 +125,7 @@ function JobsPage() {
   )
 }
 
-function JobCard({ job }) {
+function JobCard({ job, applicantCount }) {
   return (
     <Card as="article" className="flex h-full flex-col gap-5 p-5 transition-shadow hover:shadow-float">
       <div className="flex items-start justify-between gap-3">
@@ -155,7 +161,7 @@ function JobCard({ job }) {
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <UsersRound size={14} aria-hidden="true" />
-          {job.applicants} applicants
+          {applicantCount} {applicantCount === 1 ? 'applicant' : 'applicants'}
         </span>
         <time dateTime={job.postedAt}>Posted {job.postedLabel}</time>
       </div>
