@@ -148,10 +148,10 @@ describe('HireTrack candidate applications', () => {
     fireEvent.click(screen.getByRole('link', { name: 'View calendar' }))
 
     expect(screen.getByRole('heading', { name: 'Interviews' })).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: 'Scheduled interviews' })).toHaveTextContent(
+    expect(screen.getByRole('list', { name: 'Interviews' })).toHaveTextContent(
       'Jordan Lee',
     )
-    expect(within(screen.getByRole('list', { name: 'Scheduled interviews' }))
+    expect(within(screen.getByRole('list', { name: 'Interviews' }))
       .getByText('Alex Morgan')).toBeInTheDocument()
     expect(screen.getByText('2027-01-12 at 10:30')).toBeInTheDocument()
   })

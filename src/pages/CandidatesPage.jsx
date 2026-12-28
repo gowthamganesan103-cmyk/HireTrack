@@ -18,6 +18,7 @@ import {
   applicationStageVariants,
   canScheduleInterview,
 } from '../data/mockApplications.js'
+import { interviewOutcomeLabels } from '../data/interviews.js'
 import { useApplications } from '../hooks/useApplications.js'
 
 function CandidatesPage() {
@@ -170,11 +171,14 @@ function CandidatesPage() {
                   </div>
                   {latestInterview && (
                     <p className="m-0 text-sm text-secondary-700">
-                      Interview scheduled for{' '}
+                      Interview {latestInterview.status.toLowerCase()} for{' '}
                       <time dateTime={`${latestInterview.date}T${latestInterview.time}`}>
                         {latestInterview.date} at {latestInterview.time}
                       </time>
                       {' '}with {latestInterview.interviewer}.{' '}
+                      {latestInterview.outcome && (
+                        <>Outcome: {interviewOutcomeLabels[latestInterview.outcome]}.{' '}</>
+                      )}
                       <Link className="text-link" to="/interviews">View calendar</Link>
                     </p>
                   )}
@@ -196,14 +200,20 @@ function CandidatesPage() {
                       {applicationHistory.map((event) => (
                         <li className="grid gap-1 text-sm" key={event.id}>
                           <strong className="text-secondary-800">
-                            {event.type === 'interview-scheduled'
-                              ? 'Interview scheduled'
-                              : 'Stage changed'}
+                            {event.type === 'stage-updated'
+                              ? 'Stage changed'
+                              : event.type === 'interview-scheduled'
+                                ? 'Interview scheduled'
+                                : event.type === 'interview-completed'
+                                  ? 'Interview completed'
+                                  : 'Interview cancelled'}
                           </strong>
                           <span className="text-secondary-700">
-                            {event.type === 'interview-scheduled'
-                              ? `${event.interviewer} · ${event.date} at ${event.time}`
-                              : `${event.previousStage} → ${event.stage}`}
+                            {event.type === 'stage-updated'
+                              ? `${event.previousStage} → ${event.stage}`
+                              : event.type === 'interview-completed'
+                                ? `${interviewOutcomeLabels[event.outcome]} · ${event.notes || 'No notes'}`
+                                : `${event.interviewer} · ${event.date} at ${event.time}`}
                           </span>
                           <time className="text-xs text-muted" dateTime={event.createdAt}>
                             {event.dateTimeLabel}
