@@ -17,6 +17,9 @@ describe('HireTrack candidate applications', () => {
     expect(
       within(applications).getByRole('combobox', { name: 'Application stage for Jordan Lee' }),
     ).toHaveValue('Interview')
+    expect(
+      screen.queryByRole('button', { name: 'Schedule interview for Casey Brooks' }),
+    ).not.toBeInTheDocument()
   })
 
   it('updates an application stage in the local workspace', () => {
@@ -51,5 +54,45 @@ describe('HireTrack candidate applications', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear search and filters' }))
     expect(screen.getByRole('status')).toHaveTextContent('Showing 6 of 6 sample applications')
+  })
+
+  it('schedules an interview, advances the application, and shows it on the calendar', () => {
+    window.history.pushState({}, '', '/candidates')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Schedule interview for Jordan Lee' }))
+    const form = screen.getByRole('form', { name: 'Schedule interview for Jordan Lee' })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Interviewer for Jordan Lee' }), {
+      target: { value: 'Alex Morgan' },
+    })
+    fireEvent.change(within(form).getByLabelText(/interview date for jordan lee/i), {
+      target: { value: '2027-01-12' },
+    })
+    fireEvent.change(within(form).getByLabelText(/interview time for jordan lee/i), {
+      target: { value: '10:30' },
+    })
+    fireEvent.submit(form)
+
+    expect(screen.getByRole('combobox', { name: 'Application stage for Jordan Lee' }))
+      .toHaveValue('Interview')
+    expect(screen.getByText('Interview scheduled for Jordan Lee.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'View calendar' }))
+
+    expect(screen.getByRole('heading', { name: 'Interviews' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Scheduled interviews' })).toHaveTextContent(
+      'Jordan Lee',
+    )
+    expect(within(screen.getByRole('list', { name: 'Scheduled interviews' }))
+      .getByText('Alex Morgan')).toBeInTheDocument()
+    expect(screen.getByText('2027-01-12 at 10:30')).toBeInTheDocument()
+  })
+
+  it('provides an empty calendar state that links back to applications', () => {
+    window.history.pushState({}, '', '/interviews')
+    render(<App />)
+
+    expect(screen.getByRole('heading', { name: 'No interviews scheduled' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Review applications' }))
+    expect(screen.getByRole('heading', { name: 'Applications' })).toBeInTheDocument()
   })
 })

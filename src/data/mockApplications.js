@@ -9,6 +9,12 @@ const applicationStageVariants = {
   Rejected: 'danger',
 }
 
+const schedulableStages = ['Applied', 'Screening', 'Interview']
+
+function canScheduleInterview(application) {
+  return schedulableStages.includes(application.stage)
+}
+
 const mockApplications = [
   {
     id: 'application-001',
@@ -60,4 +66,9 @@ const mockApplications = [
   },
 ]
 
-export { applicationStages, applicationStageVariants, mockApplications }
+export {
+  applicationStages,
+  applicationStageVariants,
+  canScheduleInterview,
+  mockApplications,
+}
