@@ -14,6 +14,7 @@ import { Avatar, Overline, SearchInput } from '../ui/index.js'
 const pageTitles = {
   '/dashboard': 'Overview',
   '/jobs': 'Job listings',
+  '/jobs/new': 'Create a job',
   '/candidates': 'Candidates',
   '/reports': 'Reports',
   '/interviews': 'Interviews',

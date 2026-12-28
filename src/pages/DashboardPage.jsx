@@ -18,10 +18,10 @@ import {
   PageHeading,
   Subheading,
 } from '../components/ui/index.js'
-import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
+import { jobStatusVariants } from '../data/mockJobs.js'
 import { interviewOutcomeLabels } from '../data/interviews.js'
 import { useApplications } from '../hooks/useApplications.js'
-import { countApplicationsForRole } from '../utils/applications.js'
+import { countApplicationsForJob } from '../utils/applications.js'
 
 const pipelineStages = [
   { name: 'Applied', color: 'stage-violet' },
@@ -31,8 +31,8 @@ const pipelineStages = [
 ]
 
 function DashboardPage() {
-  const { applications, interviews, activity } = useApplications()
-  const activeJobs = mockJobs.filter((job) => job.status === 'Active').length
+  const { applications, interviews, activity, jobs } = useApplications()
+  const activeJobs = jobs.filter((job) => job.status === 'Active').length
   const hiredCandidates = applications.filter((application) => application.stage === 'Hired').length
   const scheduledInterviews = interviews.filter((interview) => interview.status === 'Scheduled')
   const metrics = [
@@ -76,9 +76,9 @@ function DashboardPage() {
       `${first.date}T${first.time}`.localeCompare(`${second.date}T${second.time}`),
     )
     .slice(0, 3)
-  const recentJobs = mockJobs.slice(0, 3).map((job) => ({
+  const recentJobs = jobs.slice(0, 3).map((job) => ({
     ...job,
-    applicants: countApplicationsForRole(job.title, applications),
+    applicants: countApplicationsForJob(job, applications),
   }))
 
   return (
@@ -93,7 +93,7 @@ function DashboardPage() {
             Here&apos;s what&apos;s happening with your hiring pipeline today.
           </BodyText>
         </div>
-        <Button size="sm">
+        <Button as={Link} size="sm" to="/jobs/new">
           <Plus size={17} aria-hidden="true" />
           Create a job
         </Button>
@@ -260,7 +260,7 @@ function DashboardPage() {
                 <th scope="col">POSITION</th>
                 <th scope="col">STATUS</th>
                 <th scope="col">APPLICANTS</th>
-                <th scope="col">POSTED</th>
+                <th scope="col">DATE ADDED</th>
                 <th scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -305,7 +305,7 @@ function DashboardPage() {
                     <strong>{job.applicants}</strong>{' '}
                     {job.applicants === 1 ? 'applicant' : 'applicants'}
                   </span>
-                  <span>Posted {job.postedLabel}</span>
+                  <span>{job.status === 'Draft' ? 'Created' : 'Posted'} {job.postedLabel}</span>
                 </div>
               </article>
             </li>

@@ -10,6 +10,7 @@ HireTrack is a frontend-only recruitment management platform for administrators,
 - Clearly labeled mock login and registration routes (no credentials or account data are stored)
 - Inline authentication validation, accessible password visibility controls, and registration password confirmation
 - Searchable, status-filtered sample job listings shared with the dashboard preview
+- Session-only job creation with validation and dashboard/listing updates
 - Searchable candidate applications with stage filters and local-only pipeline updates
 - Candidate-specific application history for stage changes and scheduled interviews
 - Interview scheduling from eligible applications, with session-only completion outcomes, notes, cancellations, and a calendar
@@ -55,7 +56,7 @@ Reusable controls and layout primitives are exported from `src/components/ui/ind
 
 ## Demo data and authentication
 
-The dashboard and job listings use sample workspace data; candidate stage updates, scheduled interviews, interview outcomes, cancellations, application history, and recent activity are derived from the current session and remain in memory. Candidate profiles and server integration are not implemented yet; no demo credentials are available in this foundation increment.
+The dashboard and job listings use sample workspace data; newly created jobs, candidate stage updates, scheduled interviews, interview outcomes, cancellations, application history, and recent activity are derived from the current session and remain in memory. Candidate profiles and server integration are not implemented yet; no demo credentials are available in this foundation increment.
 
 ## Planned architecture
 
@@ -63,7 +64,7 @@ The dashboard and job listings use sample workspace data; candidate stage update
 src/
   components/layout/  Shared application shell
   components/ui/      Reusable design-system components
-  context/            Session-only application and interview state
+  context/            Session-only job, application, and interview state
   data/               Frontend-only sample data
   hooks/              Shared application state hooks
   pages/              Route-level screens

@@ -1,5 +1,5 @@
-function countApplicationsForRole(role, applications) {
-  return applications.filter((application) => application.role === role).length
+function countApplicationsForJob(job, applications) {
+  return applications.filter((application) => application.jobId === job.id).length
 }
 
-export { countApplicationsForRole }
+export { countApplicationsForJob }

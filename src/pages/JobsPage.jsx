@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, MapPin, UsersRound } from 'lucide-react'
+import { ArrowLeft, MapPin, Plus, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   Badge,
@@ -13,9 +13,9 @@ import {
   Subheading,
   TextInput,
 } from '../components/ui/index.js'
-import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
+import { jobStatusVariants } from '../data/mockJobs.js'
 import { useApplications } from '../hooks/useApplications.js'
-import { countApplicationsForRole } from '../utils/applications.js'
+import { countApplicationsForJob } from '../utils/applications.js'
 
 const statusOptions = [
   { value: 'all', label: 'All statuses' },
@@ -26,11 +26,11 @@ const statusOptions = [
 ]
 
 function JobsPage() {
-  const { applications } = useApplications()
+  const { applications, jobs } = useApplications()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const normalizedSearch = search.trim().toLowerCase()
-  const filteredJobs = mockJobs.filter((job) => {
+  const filteredJobs = jobs.filter((job) => {
     const matchesSearch = [
       job.title,
       job.company,
@@ -52,16 +52,22 @@ function JobsPage() {
     <div className="grid gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <Overline className="mb-2">JOBS WORKSPACE · SAMPLE DATA</Overline>
+          <Overline className="mb-2">JOBS WORKSPACE · SESSION DATA</Overline>
           <PageHeading>Job listings</PageHeading>
           <BodyText className="mt-2 text-secondary-700">
-            Search and filter the sample roles in your workspace.
+            Search, filter, and create role listings in your workspace.
           </BodyText>
         </div>
-        <Link className="text-link shrink-0" to="/dashboard">
-          <ArrowLeft size={15} aria-hidden="true" />
-          Back to overview
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button as={Link} size="sm" to="/jobs/new">
+            <Plus size={16} aria-hidden="true" />
+            Create a job
+          </Button>
+          <Link className="text-link shrink-0" to="/dashboard">
+            <ArrowLeft size={15} aria-hidden="true" />
+            Back to overview
+          </Link>
+        </div>
       </header>
 
       <Card className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-end sm:p-5">
@@ -87,7 +93,7 @@ function JobsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="m-0 text-sm text-muted" role="status">
-          Showing {filteredJobs.length} of {mockJobs.length} sample jobs
+          Showing {filteredJobs.length} of {jobs.length} job listings
         </p>
         {hasFilters && filteredJobs.length > 0 && (
           <Button onClick={clearFilters} size="sm" variant="outline">
@@ -104,7 +110,7 @@ function JobsPage() {
           {filteredJobs.map((job) => (
             <li key={job.id}>
               <JobCard
-                applicantCount={countApplicationsForRole(job.title, applications)}
+                applicantCount={countApplicationsForJob(job, applications)}
                 job={job}
               />
             </li>
@@ -163,7 +169,9 @@ function JobCard({ job, applicantCount }) {
           <UsersRound size={14} aria-hidden="true" />
           {applicantCount} {applicantCount === 1 ? 'applicant' : 'applicants'}
         </span>
-        <time dateTime={job.postedAt}>Posted {job.postedLabel}</time>
+        <time dateTime={job.postedAt}>
+          {job.status === 'Draft' ? 'Created' : 'Posted'} {job.postedLabel}
+        </time>
       </div>
     </Card>
   )
