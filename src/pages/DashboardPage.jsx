@@ -19,6 +19,7 @@ import {
   Subheading,
 } from '../components/ui/index.js'
 import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
+import { interviewOutcomeLabels } from '../data/interviews.js'
 import { useApplications } from '../hooks/useApplications.js'
 import { countApplicationsForRole } from '../utils/applications.js'
 
@@ -33,6 +34,7 @@ function DashboardPage() {
   const { applications, interviews, activity } = useApplications()
   const activeJobs = mockJobs.filter((job) => job.status === 'Active').length
   const hiredCandidates = applications.filter((application) => application.stage === 'Hired').length
+  const scheduledInterviews = interviews.filter((interview) => interview.status === 'Scheduled')
   const metrics = [
     {
       label: 'Active jobs',
@@ -50,7 +52,7 @@ function DashboardPage() {
     },
     {
       label: 'Interviews',
-      value: interviews.length,
+      value: scheduledInterviews.length,
       detail: 'scheduled this session',
       icon: CalendarDays,
       color: 'amber',
@@ -69,7 +71,7 @@ function DashboardPage() {
   }))
   const pipelineTotal = stages.reduce((total, stage) => total + stage.count, 0)
   const largestStage = Math.max(1, ...stages.map((stage) => stage.count))
-  const upcomingInterviews = [...interviews]
+  const upcomingInterviews = [...scheduledInterviews]
     .sort((first, second) =>
       `${first.date}T${first.time}`.localeCompare(`${second.date}T${second.time}`),
     )
@@ -205,11 +207,19 @@ function DashboardPage() {
         </div>
         <ul aria-label="Recent activity feed" className="activity-feed">
           {activity.length > 0 ? activity.slice(0, 4).map((item) => {
-            const isInterview = item.type === 'interview-scheduled'
+            const isInterview = item.type.startsWith('interview-')
             const Icon = isInterview ? CalendarDays : UsersRound
-            const detail = isInterview
-              ? `${item.candidate} · ${item.role} · ${item.date} at ${item.time}`
-              : `${item.candidate} · ${item.role}: ${item.previousStage} → ${item.stage}`
+            const activityTitles = {
+              'stage-updated': 'Application stage updated',
+              'interview-scheduled': 'Interview scheduled',
+              'interview-completed': 'Interview completed',
+              'interview-cancelled': 'Interview cancelled',
+            }
+            const detail = item.type === 'stage-updated'
+              ? `${item.candidate} · ${item.role}: ${item.previousStage} → ${item.stage}`
+              : item.type === 'interview-completed'
+                ? `${item.candidate} · ${item.role} · ${interviewOutcomeLabels[item.outcome]}`
+                : `${item.candidate} · ${item.role} · ${item.date} at ${item.time}`
 
             return (
               <li className="activity-feed-item" key={item.id}>
@@ -217,7 +227,7 @@ function DashboardPage() {
                   <Icon size={16} aria-hidden="true" />
                 </span>
                 <span className="activity-copy">
-                  <strong>{isInterview ? 'Interview scheduled' : 'Application stage updated'}</strong>
+                  <strong>{activityTitles[item.type]}</strong>
                   <span>{detail}</span>
                 </span>
                 <time className="activity-feed-time" dateTime={item.createdAt}>
