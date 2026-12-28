@@ -12,7 +12,7 @@ HireTrack is a frontend-only recruitment management platform for administrators,
 - Searchable, status-filtered sample job listings shared with the dashboard preview
 - Searchable candidate applications with stage filters and local-only pipeline updates
 - Interview scheduling from eligible applications with a session-only interview calendar
-- Dashboard preview with sample hiring metrics, a proportional pipeline, interviews, recent activity, and open roles
+- Dashboard metrics, pipeline, upcoming interviews, recent activity, and role applicant counts derived from shared recruiter workspace data
 - React Router routes for overview, jobs, candidates, reports, interviews, and not-found
 - Tailwind CSS v4 theme tokens and reusable accessible UI components
 - Vitest and React Testing Library smoke tests
@@ -53,7 +53,7 @@ Reusable controls and layout primitives are exported from `src/components/ui/ind
 
 ## Demo data and authentication
 
-The dashboard, job listings, and candidate applications use static sample content for visual preview only. Candidate stage updates and scheduled interviews remain in memory for the current page session. Authentication, persistence, and server integration are not implemented yet; no demo credentials are available in this foundation increment.
+The dashboard and job listings use sample workspace data; candidate stage updates, scheduled interviews, and recent activity are derived from the current session and remain in memory. Candidate profiles and server integration are not implemented yet; no demo credentials are available in this foundation increment.
 
 ## Planned architecture
 

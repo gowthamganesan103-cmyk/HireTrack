@@ -18,6 +18,10 @@ describe('HireTrack job listings', () => {
     expect(within(listings).getAllByText('Full-time')).toHaveLength(5)
     expect(within(listings).getByText('In review')).toHaveClass('bg-warning-100')
     expect(within(listings).getByText('Closed')).toHaveClass('bg-secondary-100')
+    const productDesignerCard = within(listings)
+      .getByRole('heading', { name: 'Product Designer' })
+      .closest('article')
+    expect(within(productDesignerCard).getByText('1 applicant')).toBeInTheDocument()
   })
 
   it('searches job titles and details without case sensitivity', () => {

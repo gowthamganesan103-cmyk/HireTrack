@@ -13,26 +13,71 @@ describe('HireTrack application shell', () => {
     expect(screen.getByRole('img', { name: 'Alex Morgan profile' })).toBeDefined()
   })
 
-  it('derives pipeline meters from stage counts and labels recent activity as demo data', () => {
+  it('derives dashboard metrics and pipeline meters from recruiter workspace data', () => {
     window.history.pushState({}, '', '/dashboard')
     render(<App />)
 
     expect(screen.getByText('DEMO WORKSPACE · SAMPLE DATA')).toBeInTheDocument()
-    expect(screen.getByText('Stage bars are relative to the application count')).toBeInTheDocument()
-    expect(screen.getByText('818')).toBeInTheDocument()
+    expect(screen.getByText('Stage bars are relative to active pipeline applications')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
 
-    const screeningMeter = screen.getByRole('meter', { name: 'Screening candidates' })
-    expect(screen.getByRole('meter', { name: 'Applied candidates' })).toHaveAttribute(
+    const metrics = screen.getByRole('region', { name: 'Hiring overview metrics' })
+    const interviewMetric = within(metrics).getByText('Interviews').closest('article')
+    expect(within(metrics).getByText('3')).toBeInTheDocument()
+    expect(within(metrics).getByText('6')).toBeInTheDocument()
+    expect(within(interviewMetric).getByText('0')).toBeInTheDocument()
+
+    const screeningMeter = screen.getByRole('meter', { name: 'Screening applications' })
+    expect(screen.getByRole('meter', { name: 'Applied applications' })).toHaveAttribute(
       'aria-valuemax',
-      '482',
+      '2',
     )
-    expect(screeningMeter).toHaveAttribute('aria-valuenow', '218')
-    expect(screeningMeter).toHaveAttribute('aria-valuemax', '482')
-    expect(screeningMeter.querySelector('.pipeline-fill')).toHaveStyle({ width: '45%' })
+    expect(screeningMeter).toHaveAttribute('aria-valuenow', '2')
+    expect(screeningMeter).toHaveAttribute('aria-valuemax', '2')
+    expect(screeningMeter.querySelector('.pipeline-fill')).toHaveStyle({ width: '100%' })
 
     const activityFeed = screen.getByRole('list', { name: 'Recent activity feed' })
-    expect(within(activityFeed).getAllByRole('listitem')).toHaveLength(4)
-    expect(within(activityFeed).getByText('Jordan Lee · Product Designer')).toBeInTheDocument()
+    expect(within(activityFeed).getByText(
+      'No application or interview updates in this session yet.',
+    )).toBeInTheDocument()
+  })
+
+  it('updates dashboard metrics, pipeline, interview preview and activity from session changes', () => {
+    window.history.pushState({}, '', '/candidates')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Schedule interview for Sam Rivera' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Interviewer for Sam Rivera' }), {
+      target: { value: 'Alex Morgan' },
+    })
+    const nextDay = new Date()
+    nextDay.setDate(nextDay.getDate() + 1)
+    const date = [
+      nextDay.getFullYear(),
+      String(nextDay.getMonth() + 1).padStart(2, '0'),
+      String(nextDay.getDate()).padStart(2, '0'),
+    ].join('-')
+    fireEvent.change(screen.getByLabelText(/interview date for sam rivera/i), {
+      target: { value: date },
+    })
+    fireEvent.change(screen.getByLabelText(/interview time for sam rivera/i), {
+      target: { value: '10:30' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Schedule interview' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Back to overview' }))
+
+    const metrics = screen.getByRole('region', { name: 'Hiring overview metrics' })
+    expect(within(metrics).getByText('1')).toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: 'Interview applications' }))
+      .toHaveAttribute('aria-valuenow', '2')
+    expect(screen.getByText('Senior Software Engineer · Alex Morgan')).toBeInTheDocument()
+    expect(within(screen.getByRole('table', { name: 'Recent job openings' }))
+      .getByRole('row', { name: /Product Designer/ })).toHaveTextContent('1 applicant')
+
+    const activityFeed = screen.getByRole('list', { name: 'Recent activity feed' })
+    expect(within(activityFeed).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(activityFeed).getAllByText('Interview scheduled')).toHaveLength(1)
+    expect(within(activityFeed).getByText('Application stage updated')).toBeInTheDocument()
   })
 
   it('shows a useful not-found page for unknown routes', () => {
