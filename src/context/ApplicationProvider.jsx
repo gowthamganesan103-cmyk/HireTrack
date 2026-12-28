@@ -4,6 +4,26 @@ import { interviewOutcomeStages } from '../data/interviews.js'
 import { jobStatusVariants, mockJobs } from '../data/mockJobs.js'
 import { ApplicationContext } from './applicationContext.js'
 
+function validateJobFields({ title, department, location, employmentType }) {
+  const fields = { title, department, location, employmentType }
+  for (const [field, value] of Object.entries(fields)) {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new Error(`Cannot save a job with an empty ${field}.`)
+    }
+  }
+
+  return Object.fromEntries(
+    Object.entries(fields).map(([field, value]) => [field, value.trim()]),
+  )
+}
+
+function getJobInitials(title) {
+  const titleWords = title.split(/\s+/)
+  return titleWords.length > 1
+    ? `${titleWords[0][0]}${titleWords[titleWords.length - 1][0]}`.toUpperCase()
+    : title.slice(0, 2).toUpperCase()
+}
+
 function ApplicationProvider({ children }) {
   const [applications, setApplications] = useState(mockApplications)
   const [jobs, setJobs] = useState(mockJobs)
@@ -60,30 +80,23 @@ function ApplicationProvider({ children }) {
     })
   }
 
-  function createJob({ title, department, location, employmentType, status }) {
-    const jobFields = { title, department, location, employmentType }
-    for (const [field, value] of Object.entries(jobFields)) {
-      if (typeof value !== 'string' || !value.trim()) {
-        throw new Error(`Cannot create a job with an empty ${field}.`)
-      }
-    }
+  function createJob(fields) {
+    const jobFields = validateJobFields(fields)
+    const { title, department, location, employmentType } = jobFields
+    const { status } = fields
     if (!Object.prototype.hasOwnProperty.call(jobStatusVariants, status)) {
       throw new Error(`Cannot create a job with unknown status: ${status}`)
     }
 
     const now = new Date()
-    const titleWords = title.trim().split(/\s+/)
-    const initials = titleWords.length > 1
-      ? `${titleWords[0][0]}${titleWords[titleWords.length - 1][0]}`.toUpperCase()
-      : title.trim().slice(0, 2).toUpperCase()
     const job = {
       id: `job-${String(nextJobNumber.current).padStart(3, '0')}`,
-      initials,
-      title: title.trim(),
+      initials: getJobInitials(title),
+      title,
       company: mockJobs[0].company,
-      department: department.trim(),
-      location: location.trim(),
-      employmentType: employmentType.trim(),
+      department,
+      location,
+      employmentType,
       status,
       postedAt: [
         now.getFullYear(),
@@ -100,6 +113,54 @@ function ApplicationProvider({ children }) {
 
     nextJobNumber.current += 1
     setJobs((currentJobs) => [job, ...currentJobs])
+  }
+
+  function updateJob(jobId, fields) {
+    const job = jobs.find((currentJob) => currentJob.id === jobId)
+    if (!job) {
+      throw new Error(`Cannot update unknown job: ${jobId}`)
+    }
+    const jobFields = validateJobFields(fields)
+
+    setJobs((currentJobs) =>
+      currentJobs.map((currentJob) =>
+        currentJob.id === jobId
+          ? { ...currentJob, ...jobFields, initials: getJobInitials(jobFields.title) }
+          : currentJob,
+      ),
+    )
+  }
+
+  function updateJobStatus(jobId, nextStatus) {
+    const job = jobs.find((currentJob) => currentJob.id === jobId)
+    if (!job) {
+      throw new Error(`Cannot change status for unknown job: ${jobId}`)
+    }
+    if (!Object.prototype.hasOwnProperty.call(jobStatusVariants, nextStatus)) {
+      throw new Error(`Cannot set a job to unknown status: ${nextStatus}`)
+    }
+
+    const canClose = nextStatus === 'Closed' && job.status !== 'Closed'
+    const canReopen = nextStatus === 'Active' && job.status === 'Closed'
+    if (!canClose && !canReopen) {
+      throw new Error(`Cannot change job status from ${job.status} to ${nextStatus}`)
+    }
+
+    setJobs((currentJobs) =>
+      currentJobs.map((currentJob) =>
+        currentJob.id === jobId
+          ? { ...currentJob, status: nextStatus }
+          : currentJob,
+      ),
+    )
+  }
+
+  function closeJob(jobId) {
+    updateJobStatus(jobId, 'Closed')
+  }
+
+  function reopenJob(jobId) {
+    updateJobStatus(jobId, 'Active')
   }
 
   function scheduleInterview({ applicationId, date, time, interviewer }) {
@@ -206,6 +267,9 @@ function ApplicationProvider({ children }) {
         interviews,
         activity,
         createJob,
+        updateJob,
+        closeJob,
+        reopenJob,
         updateApplicationStage,
         scheduleInterview,
         completeInterview,

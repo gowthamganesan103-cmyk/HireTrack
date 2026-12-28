@@ -3,6 +3,7 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   CircleUserRound,
+  Pencil,
   Plus,
   UsersRound,
 } from 'lucide-react'
@@ -280,7 +281,15 @@ function DashboardPage() {
                     </span>
                   </td>
                   <td>{job.postedLabel}</td>
-                  <td><button className="row-action" aria-label={`Open ${job.title} job`}>•••</button></td>
+                  <td>
+                    <Link
+                      aria-label={`Edit ${job.title} job in ${job.location}`}
+                      className="row-action inline-grid size-8 place-items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700"
+                      to={`/jobs/${job.id}/edit`}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

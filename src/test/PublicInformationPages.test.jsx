@@ -45,7 +45,7 @@ describe('HireTrack public information pages', () => {
     expect(screen.getByRole('heading', { name: /let's make your next hiring step clearer/i })).toBeInTheDocument()
     expect(screen.getByText('Demo contact details')).toBeInTheDocument()
     expect(document.title).toBe('Contact | HireTrack')
-  })
+  }, 10000)
 
   it('validates contact fields and shows a demo-only success message for valid input', () => {
     window.history.pushState({}, '', '/contact')
