@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   ArrowDownRight,
   ArrowRight,
@@ -10,68 +11,137 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { dashboardApi } from '../api/api.js'
 
-const metrics = [
-  {
-    label: 'Active jobs',
-    value: '24',
-    change: '+12.5%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: BriefcaseBusiness,
-    color: 'violet',
-  },
-  {
-    label: 'Total candidates',
-    value: '1,284',
-    change: '+8.2%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: UsersRound,
-    color: 'blue',
-  },
-  {
-    label: 'Interviews',
-    value: '38',
-    change: '−3.4%',
-    direction: 'down',
-    detail: 'vs. last month',
-    icon: CalendarDays,
-    color: 'amber',
-  },
-  {
-    label: 'Offers accepted',
-    value: '16',
-    change: '+18.7%',
-    direction: 'up',
-    detail: 'vs. last month',
-    icon: CircleUserRound,
-    color: 'green',
-  },
-]
+const avatarColors = ['job-violet', 'job-blue', 'job-amber']
+const markerColors = ['violet-marker', 'blue-marker', 'amber-marker']
+const personColors = ['', 'blue-person', 'amber-person']
 
-const stages = [
-  { name: 'Applied', count: '482', width: '100%', color: 'stage-violet' },
-  { name: 'Screening', count: '218', width: '72%', color: 'stage-blue' },
-  { name: 'Interview', count: '86', width: '49%', color: 'stage-amber' },
-  { name: 'Offer', count: '32', width: '30%', color: 'stage-green' },
-]
+function getInitials(text = '') {
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
+}
+
+function formatDate(iso) {
+  if (!iso) return '—'
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function formatTime(timeStr) {
+  if (!timeStr) return { time: '—', period: '' }
+  const [hourStr, minStr] = timeStr.split(':')
+  const hour = Number(hourStr)
+  const period = hour >= 12 ? 'PM' : 'AM'
+  const h12 = hour % 12 || 12
+  return { time: `${String(h12).padStart(2, '0')}:${minStr}`, period }
+}
 
 function DashboardPage() {
+  const [dashboard, setDashboard] = useState(null)
+  const [live, setLive] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    dashboardApi
+      .getSummary()
+      .then((res) => {
+        if (active && res?.data?.data) {
+          setDashboard(res.data.data)
+          setLive(true)
+        }
+      })
+      .catch(() => {
+        // Backend offline; keep graceful fallback UI
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const totalActiveJobs = dashboard?.totalActiveJobs ?? 0
+  const totalCandidates = dashboard?.totalCandidates ?? 0
+  const scheduledInterviews = dashboard?.scheduledInterviews ?? 0
+  const acceptedOffers = dashboard?.acceptedOffers ?? 0
+
+  const metrics = [
+    {
+      label: 'Active jobs',
+      value: String(totalActiveJobs),
+      change: live ? 'Live' : 'Offline',
+      direction: 'up',
+      detail: 'from MySQL database',
+      icon: BriefcaseBusiness,
+      color: 'violet',
+    },
+    {
+      label: 'Total candidates',
+      value: String(totalCandidates),
+      change: live ? 'Live' : 'Offline',
+      direction: 'up',
+      detail: 'from MySQL database',
+      icon: UsersRound,
+      color: 'blue',
+    },
+    {
+      label: 'Interviews',
+      value: String(scheduledInterviews),
+      change: live ? 'Scheduled' : 'Offline',
+      direction: 'up',
+      detail: 'from MySQL database',
+      icon: CalendarDays,
+      color: 'amber',
+    },
+    {
+      label: 'Offers accepted',
+      value: String(acceptedOffers),
+      change: live ? 'Hired' : 'Offline',
+      direction: 'up',
+      detail: 'from MySQL database',
+      icon: CircleUserRound,
+      color: 'green',
+    },
+  ]
+
+  const pipeline = dashboard?.hiringPipeline ?? {}
+  const applied = pipeline.APPLIED ?? 0
+  const screening = pipeline.SCREENING ?? 0
+  const interview = pipeline.INTERVIEW ?? 0
+  const offer = (pipeline.OFFERED ?? 0) + (pipeline.HIRED ?? 0)
+  const pipelineTotal = applied + screening + interview + offer
+  const maxStage = Math.max(applied, screening, interview, offer, 1)
+
+  const stages = [
+    { name: 'Applied', count: String(applied), width: `${Math.round((applied / maxStage) * 100)}%`, color: 'stage-violet' },
+    { name: 'Screening', count: String(screening), width: `${Math.round((screening / maxStage) * 100)}%`, color: 'stage-blue' },
+    { name: 'Interview', count: String(interview), width: `${Math.round((interview / maxStage) * 100)}%`, color: 'stage-amber' },
+    { name: 'Offer', count: String(offer), width: `${Math.round((offer / maxStage) * 100)}%`, color: 'stage-green' },
+  ]
+
+  const upcomingInterviews = dashboard?.upcomingInterviews ?? []
+  const recentJobs = dashboard?.recentJobs ?? []
+
   return (
     <>
       <section className="welcome-row">
         <div>
-          <p className="eyebrow">MONDAY, OCTOBER 21, 2024</p>
+          <p className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</p>
           <h1>Good morning, Alex <span aria-hidden="true">✦</span></h1>
           <p className="welcome-subtitle">
             Here&apos;s what&apos;s happening with your hiring pipeline today.
           </p>
         </div>
-        <button className="primary-button">
+        <Link className="primary-button" to="/jobs">
           <Plus size={17} aria-hidden="true" />
           Create a job
-        </button>
+        </Link>
       </section>
 
       <section className="metric-grid" aria-label="Hiring overview metrics">
@@ -106,13 +176,13 @@ function DashboardPage() {
               <h2>Hiring pipeline</h2>
               <p>Candidate progress across all open roles</p>
             </div>
-            <button className="select-button">
-              Last 30 days <ChevronDown size={15} aria-hidden="true" />
+            <button className="select-button" type="button">
+              All time <ChevronDown size={15} aria-hidden="true" />
             </button>
           </div>
-          <div className="pipeline-chart" role="img" aria-label="Candidate pipeline: 482 applied, 218 screening, 86 interviews, 32 offers">
+          <div className="pipeline-chart" role="img" aria-label={`Candidate pipeline: ${applied} applied, ${screening} screening, ${interview} interviews, ${offer} offers`}>
             <div className="pipeline-total">
-              <strong>818</strong>
+              <strong>{pipelineTotal}</strong>
               <span>candidates in pipeline</span>
             </div>
             <div className="pipeline-bars">
@@ -141,36 +211,31 @@ function DashboardPage() {
               <h2>Upcoming interviews</h2>
               <p>Your team&apos;s next conversations</p>
             </div>
-            <button className="more-button" aria-label="More interview options">•••</button>
+            <button className="more-button" type="button" aria-label="More interview options">•••</button>
           </div>
           <div className="interview-list">
-            <div className="interview-item">
-              <div className="interview-time"><strong>10:30</strong><span>AM</span></div>
-              <div className="interview-marker violet-marker" />
-              <div className="interview-info">
-                <strong>Product Designer</strong>
-                <span>Jordan Lee · Round 2</span>
-              </div>
-              <div className="interview-person">JL</div>
-            </div>
-            <div className="interview-item">
-              <div className="interview-time"><strong>01:00</strong><span>PM</span></div>
-              <div className="interview-marker blue-marker" />
-              <div className="interview-info">
-                <strong>Senior Engineer</strong>
-                <span>Sam Rivera · Technical</span>
-              </div>
-              <div className="interview-person blue-person">SR</div>
-            </div>
-            <div className="interview-item">
-              <div className="interview-time"><strong>03:15</strong><span>PM</span></div>
-              <div className="interview-marker amber-marker" />
-              <div className="interview-info">
-                <strong>Growth Marketing Lead</strong>
-                <span>Taylor Kim · Intro call</span>
-              </div>
-              <div className="interview-person amber-person">TK</div>
-            </div>
+            {upcomingInterviews.length === 0 ? (
+              <p className="welcome-subtitle" style={{ padding: '12px 0' }}>
+                {live ? 'No upcoming interviews scheduled.' : 'Connect backend to view upcoming interviews.'}
+              </p>
+            ) : (
+              upcomingInterviews.slice(0, 3).map((item, idx) => {
+                const { time, period } = formatTime(item.interviewTime)
+                return (
+                  <div className="interview-item" key={item.id}>
+                    <div className="interview-time"><strong>{time}</strong><span>{period}</span></div>
+                    <div className={`interview-marker ${markerColors[idx % markerColors.length]}`} />
+                    <div className="interview-info">
+                      <strong>{item.jobTitle}</strong>
+                      <span>{item.candidateName} · {item.interviewType}</span>
+                    </div>
+                    <div className={`interview-person ${personColors[idx % personColors.length]}`}>
+                      {getInitials(item.candidateName)}
+                    </div>
+                  </div>
+                )
+              })
+            )}
           </div>
           <Link className="text-link" to="/interviews">
             View interview calendar <ArrowRight size={15} aria-hidden="true" />
@@ -200,27 +265,31 @@ function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span className="job-avatar job-violet">PD</span><span className="job-name">Product Designer</span><small>Design · Remote</small></td>
-                <td><span className="status-pill active-status">● Active</span></td>
-                <td><strong>124</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 18, 2024</td>
-                <td><button className="row-action" aria-label="Open Product Designer job">•••</button></td>
-              </tr>
-              <tr>
-                <td><span className="job-avatar job-blue">SE</span><span className="job-name">Senior Software Engineer</span><small>Engineering · Hybrid</small></td>
-                <td><span className="status-pill active-status">● Active</span></td>
-                <td><strong>86</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 16, 2024</td>
-                <td><button className="row-action" aria-label="Open Senior Software Engineer job">•••</button></td>
-              </tr>
-              <tr>
-                <td><span className="job-avatar job-amber">GM</span><span className="job-name">Growth Marketing Lead</span><small>Marketing · On-site</small></td>
-                <td><span className="status-pill review-status">● In review</span></td>
-                <td><strong>52</strong><span className="applicant-caption"> applicants</span></td>
-                <td>Oct 14, 2024</td>
-                <td><button className="row-action" aria-label="Open Growth Marketing Lead job">•••</button></td>
-              </tr>
+              {recentJobs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: '18px' }}>
+                    {live ? 'No job openings found.' : 'Connect Spring Boot backend on http://localhost:8080/api to load live jobs.'}
+                  </td>
+                </tr>
+              ) : (
+                recentJobs.slice(0, 5).map((job, idx) => (
+                  <tr key={job.id}>
+                    <td>
+                      <span className={`job-avatar ${avatarColors[idx % avatarColors.length]}`}>{getInitials(job.title)}</span>
+                      <span className="job-name">{job.title}</span>
+                      <small>{job.department} · {job.location}</small>
+                    </td>
+                    <td>
+                      <span className={`status-pill ${job.status === 'ACTIVE' ? 'active-status' : 'review-status'}`}>
+                        ● {job.status === 'ACTIVE' ? 'Active' : job.status === 'IN_REVIEW' ? 'In review' : job.status}
+                      </span>
+                    </td>
+                    <td><strong>{job.applicantCount ?? 0}</strong><span className="applicant-caption"> applicants</span></td>
+                    <td>{formatDate(job.postedAt)}</td>
+                    <td><button className="row-action" type="button" aria-label={`Open ${job.title} job`}>•••</button></td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -228,7 +297,7 @@ function DashboardPage() {
 
       <footer className="demo-notice">
         <span className="demo-dot" />
-        Demo workspace · Sample data is for preview purposes
+        {live ? 'Connected to HireTrack Spring Boot API · Live MySQL data' : 'Backend offline · Start Spring Boot server on port 8080'}
       </footer>
     </>
   )
