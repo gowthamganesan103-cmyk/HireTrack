@@ -22,11 +22,14 @@ public class InterviewDtos {
         public LocalTime interviewTime;
 
         @NotBlank(message = "Interview type is required")
+        @jakarta.validation.constraints.Size(max = 60, message = "Interview type must not exceed 60 characters")
         public String interviewType;
 
         @NotBlank(message = "Interviewer name is required")
+        @jakarta.validation.constraints.Size(max = 120, message = "Interviewer name must not exceed 120 characters")
         public String interviewerName;
 
+        @jakarta.validation.constraints.Size(max = 500, message = "Meeting link must not exceed 500 characters")
         public String meetingLink;
         public InterviewStatus status = InterviewStatus.SCHEDULED;
     }
