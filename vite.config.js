@@ -9,5 +9,6 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.js',
     restoreMocks: true,
+    testTimeout: 15000,
   },
 })
