@@ -71,12 +71,12 @@ public class JobService {
     }
 
     private void applyRequest(Job job, JobRequest req) {
-        job.setTitle(req.title);
-        job.setDescription(req.description);
-        job.setDepartment(req.department);
-        job.setLocation(req.location);
+        job.setTitle(req.title.trim());
+        job.setDescription(req.description != null ? req.description.trim() : null);
+        job.setDepartment(req.department.trim());
+        job.setLocation(req.location.trim());
         job.setSalary(req.salary);
-        job.setEmploymentType(req.employmentType);
+        job.setEmploymentType(req.employmentType.trim());
         if (req.status != null) {
             job.setStatus(req.status);
         }
