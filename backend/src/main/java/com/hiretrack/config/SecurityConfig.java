@@ -1,10 +1,12 @@
 package com.hiretrack.config;
 
 import com.hiretrack.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -42,14 +44,28 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"success\":false,\"message\":\"Authentication required\"}");
+                })
+            )
             .authorizeHttpRequests(auth -> auth
-                // Public auth & Swagger endpoints
-                .requestMatchers("/api/auth/**").permitAll()
+                // Public health, auth, and Swagger endpoints
+                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout").permitAll()
+                .requestMatchers("/api/auth/me").authenticated()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs/**", "/v3/api-docs/**").permitAll()
 
-                // Public read endpoints for HireTrack dashboard & listings
-                .requestMatchers(HttpMethod.GET, "/api/jobs/**", "/api/dashboard/**", "/api/reports/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/candidates/**", "/api/interviews/**", "/api/applications/**").permitAll()
+                // Public job listings read access for job seekers
+                .requestMatchers(HttpMethod.GET, "/api/jobs/**").permitAll()
+
+                // Protected recruiter/admin read endpoints (prevent anonymous PII exposure)
+                .requestMatchers(HttpMethod.GET, "/api/dashboard/**", "/api/reports/**").hasAnyRole("ADMIN", "RECRUITER")
+                .requestMatchers(HttpMethod.GET, "/api/candidates/**").hasAnyRole("ADMIN", "RECRUITER")
+                .requestMatchers(HttpMethod.GET, "/api/applications/**").hasAnyRole("ADMIN", "RECRUITER", "CANDIDATE")
+                .requestMatchers(HttpMethod.GET, "/api/interviews/**").hasAnyRole("ADMIN", "RECRUITER")
 
                 // Protected mutations with role-based access
                 .requestMatchers(HttpMethod.POST, "/api/jobs/**").hasAnyRole("ADMIN", "RECRUITER")
@@ -77,7 +93,12 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+        config.setAllowedOrigins(
+                Arrays.stream(allowedOrigins.split(","))
+                        .map(String::trim)
+                        .filter(origin -> !origin.isEmpty())
+                        .toList()
+        );
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setAllowCredentials(true);
