@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   Bell,
   BriefcaseBusiness,
+  CalendarDays,
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
@@ -9,6 +10,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { useApplications } from '../../hooks/useApplications.js'
 import { Avatar, Overline, SearchInput } from '../ui/index.js'
 
 const pageTitles = {
@@ -18,19 +20,25 @@ const pageTitles = {
   '/candidates': 'Candidates',
   '/reports': 'Reports',
   '/interviews': 'Interviews',
+  '/profile': 'Profile',
 }
-
-const navigation = [
-  { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, end: true },
-  { label: 'Jobs', to: '/jobs', icon: BriefcaseBusiness, badge: '12' },
-  { label: 'Candidates', to: '/candidates', icon: UsersRound },
-  { label: 'Reports', to: '/reports', icon: ArrowUpRight },
-]
 
 function AppLayout({ children }) {
   const { pathname } = useLocation()
+  const { jobs } = useApplications()
+  const activeJobsCount = jobs.filter((job) => job.status === 'Active').length
   const isEditJobPage = /^\/jobs\/[^/]+\/edit$/.test(pathname)
-  const pageTitle = pageTitles[pathname] ?? (isEditJobPage ? 'Edit job' : 'Page not found')
+  const isJobDetailsPage = /^\/jobs\/(?!new$)[^/]+$/.test(pathname)
+  const pageTitle = pageTitles[pathname]
+    ?? (isEditJobPage ? 'Edit job' : isJobDetailsPage ? 'Job details' : 'Page not found')
+
+  const navigation = [
+    { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, end: true },
+    { label: 'Jobs', to: '/jobs', icon: BriefcaseBusiness, badge: String(activeJobsCount) },
+    { label: 'Candidates', to: '/candidates', icon: UsersRound },
+    { label: 'Interviews', to: '/interviews', icon: CalendarDays },
+    { label: 'Reports', to: '/reports', icon: ArrowUpRight },
+  ]
 
   return (
     <div className="app-shell">
@@ -69,14 +77,14 @@ function AppLayout({ children }) {
         </nav>
 
         <div className="sidebar-bottom">
-          <a className="sidebar-utility" href="#help">
+          <NavLink className="sidebar-utility" to="/contact">
             <CircleHelp size={18} aria-hidden="true" />
             Help center
-          </a>
-          <a className="sidebar-utility" href="#settings">
+          </NavLink>
+          <NavLink className="sidebar-utility" to="/profile">
             <Settings2 size={18} aria-hidden="true" />
             Settings
-          </a>
+          </NavLink>
           <div className="profile-card">
             <Avatar
               className="profile-avatar"
