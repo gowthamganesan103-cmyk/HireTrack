@@ -35,7 +35,9 @@ public class JobController {
             @RequestParam(required = false) JobStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "postedAt"));
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        PageRequest pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "postedAt"));
         return ResponseEntity.ok(ApiResponse.ok(jobService.getJobs(search, department, location, status, pageable)));
     }
 
