@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { clearAuthSession, getStoredToken } from '../utils/auth.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
@@ -10,18 +11,44 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('hiretrack_token')
+  const token = getStoredToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401) {
+      clearAuthSession()
+    }
+    return Promise.reject(error)
+  },
+)
+
+export function getApiErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  const apiMessage = error?.response?.data?.message
+  if (typeof apiMessage === 'string' && apiMessage.trim()) {
+    return apiMessage.trim()
+  }
+  if (error?.code === 'ERR_NETWORK') {
+    return 'Unable to reach the HireTrack API server.'
+  }
+  return fallback
+}
+
+export const healthApi = {
+  check: () => api.get('/health'),
+}
+
 export const authApi = {
   login: (payload) => api.post('/auth/login', payload),
   register: (payload) => api.post('/auth/register', payload),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
+  updateMe: (payload) => api.put('/auth/me', payload),
 }
 
 export const dashboardApi = {
