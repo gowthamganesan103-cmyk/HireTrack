@@ -9,18 +9,30 @@ public class AuthDtos {
 
     public static class RegisterRequest {
         @NotBlank(message = "Full name is required")
+        @Size(min = 2, max = 120, message = "Full name must be between 2 and 120 characters")
         public String fullName;
 
         @NotBlank(message = "Email is required")
         @Email(message = "Valid email is required")
+        @Size(max = 150, message = "Email must not exceed 150 characters")
         public String email;
 
         @NotBlank(message = "Password is required")
-        @Size(min = 6, message = "Password must be at least 6 characters")
+        @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
         public String password;
 
+        @Size(max = 30, message = "Phone must not exceed 30 characters")
         public String phone;
         public Role role = Role.CANDIDATE;
+    }
+
+    public static class UpdateProfileRequest {
+        @NotBlank(message = "Full name is required")
+        @Size(min = 2, max = 120, message = "Full name must be between 2 and 120 characters")
+        public String fullName;
+
+        @Size(max = 30, message = "Phone must not exceed 30 characters")
+        public String phone;
     }
 
     public static class LoginRequest {

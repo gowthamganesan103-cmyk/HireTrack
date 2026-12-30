@@ -31,16 +31,18 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.email.toLowerCase())) {
+        String normalizedEmail = req.email.trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new BadRequestException("An account with this email already exists");
         }
 
         User user = new User();
         user.setFullName(req.fullName.trim());
-        user.setEmail(req.email.toLowerCase().trim());
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(req.password));
-        user.setPhone(req.phone);
-        user.setRole(req.role != null ? req.role : Role.CANDIDATE);
+        user.setPhone(req.phone != null ? req.phone.trim() : null);
+        // Self-registration always receives the least-privileged role.
+        user.setRole(Role.CANDIDATE);
         user = userRepository.save(user);
 
         String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole().name());
@@ -48,10 +50,11 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest req) {
+        String normalizedEmail = req.email.trim().toLowerCase();
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(req.email.toLowerCase().trim(), req.password)
+                new UsernamePasswordAuthenticationToken(normalizedEmail, req.password)
         );
-        User user = userRepository.findByEmail(req.email.toLowerCase().trim())
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole().name());
@@ -62,6 +65,14 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return toProfile(user);
+    }
+
+    public UserProfile updateProfile(String email, UpdateProfileRequest req) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        user.setFullName(req.fullName.trim());
+        user.setPhone(req.phone != null && !req.phone.isBlank() ? req.phone.trim() : null);
+        return toProfile(userRepository.save(user));
     }
 
     private UserProfile toProfile(User user) {

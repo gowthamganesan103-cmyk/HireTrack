@@ -50,4 +50,18 @@ public class AuthController {
         }
         return ResponseEntity.ok(ApiResponse.ok(authService.getProfile(authentication.getName())));
     }
+
+    @PutMapping("/me")
+    @Operation(summary = "Update logged-in user profile")
+    public ResponseEntity<ApiResponse<UserProfile>> updateMe(@Valid @RequestBody UpdateProfileRequest request,
+                                                             Authentication authentication) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Authentication required"));
+        }
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Profile updated successfully",
+                authService.updateProfile(authentication.getName(), request)
+        ));
+    }
 }
