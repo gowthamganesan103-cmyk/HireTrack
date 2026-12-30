@@ -189,6 +189,15 @@ function JobCard({ job, applicantCount, onClose, onReopen }) {
       </div>
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         <Button
+          aria-label={`View details for ${job.title} — ${job.department} — ${job.location}`}
+          as={Link}
+          size="sm"
+          to={`/jobs/${job.id}`}
+          variant="outline"
+        >
+          View details
+        </Button>
+        <Button
           aria-label={`Edit ${job.title} — ${job.department} — ${job.location}`}
           as={Link}
           size="sm"
