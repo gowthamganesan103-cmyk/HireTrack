@@ -16,22 +16,31 @@ Complete REST API backend for **HireTrack – Recruitment Management Platform**.
 - MySQL 8+ running locally (database `hiretrack` is auto-created if missing)
 
 ## Environment Variables
-Configure these in your environment (defaults are provided for local development):
+Configure these in your environment (MySQL credentials have local defaults; `JWT_SECRET` is required):
 - `DB_URL` (default: `jdbc:mysql://localhost:3306/hiretrack?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
 - `DB_USERNAME` (default: `root`)
 - `DB_PASSWORD` (default: `root`)
-- `JWT_SECRET` (set a strong secret in production)
+- `JWT_SECRET` (**required**; unique secret of at least 32 UTF-8 bytes)
 - `JWT_EXPIRATION_MS` (default: `86400000`)
 - `CORS_ALLOWED_ORIGINS` (default: `http://localhost:5173`)
 
-## Run Backend
+## Run Backend & Tests
 ```bash
 cd backend
-mvn spring-boot:run
+mvn test             # Run JUnit 5 unit tests (29 tests)
+mvn package          # Build runnable JAR
+JWT_SECRET="replace-with-a-unique-32-plus-byte-secret" mvn spring-boot:run
 ```
 - API base URL: `http://localhost:8080/api`
+- Health check: `GET http://localhost:8080/api/health` *(public)*
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8080/api-docs`
+
+## Security Notes
+- Self-registration (`POST /api/auth/register`) always assigns `Role.CANDIDATE`.
+- Only `GET /api/health`, `GET /api/jobs/**`, Swagger, and `POST /api/auth/{register,login,logout}` are public.
+- Candidate, application, interview, dashboard, report, and `/api/auth/me` endpoints require a valid Bearer JWT and role checks.
+- Resume uploads validate file extension (`.pdf`, `.doc`, `.docx`), size (≤ 5 MB), and sanitize filenames against path traversal.
 
 ## Sample Seeded Accounts
 Automatically created on first startup (`DataInitializer`):
